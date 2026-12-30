@@ -97,6 +97,13 @@ async function seed() {
 	}
 
 	const seedSubstacks = [
+		// AI & Intelligence
+		{
+			id: 'sub_ai_models',
+			slug: 'ai-models',
+			name: 'AI / SI Models',
+			description: 'Open-weights LLMs, vision/multimodal models, fine-tuning, and synthetic intelligence.'
+		},
 		{
 			id: 'sub_agents',
 			slug: 'agents',
@@ -104,34 +111,139 @@ async function seed() {
 			description: 'Autonomous coding agents, local orchestrators, and Model Context Protocol servers.'
 		},
 		{
-			id: 'sub_homelab',
-			slug: 'homelab',
-			name: 'Homelab & Self-Hosting',
-			description: 'Reverse proxies, media automation, monitoring, backups, and personal infrastructure.'
+			id: 'sub_local_inference',
+			slug: 'local-inference',
+			name: 'Local Inference & RAG',
+			description: 'Model runners, quantization engines, embeddings, vector stores, and local RAG pipelines.'
 		},
 		{
-			id: 'sub_linux',
-			slug: 'desktop-linux',
-			name: 'Desktop Linux',
-			description: 'Wayland compositors, terminals, launchers, and fast native Linux tooling.'
+			id: 'sub_voice',
+			slug: 'voice-media',
+			name: 'Voice, 3D & Media AI',
+			description: 'Local STT/TTS, voice cloning, spatial 3D interfaces, and generative media pipelines.'
+		},
+		// Systems & Infrastructure
+		{
+			id: 'sub_homelab',
+			slug: 'homelab',
+			name: 'Homelabs',
+			description: 'Reverse proxies, SSO, self-hosted dashboards, and personal server infrastructure.'
 		},
 		{
 			id: 'sub_distros',
 			slug: 'linux-distros',
 			name: 'Linux Distros',
-			description: 'DistroWatch-style discovery and real-world comparisons of modern Linux distributions.'
+			description: 'DistroWatch-ranked discovery and real-world comparisons of Linux distributions.'
+		},
+		{
+			id: 'sub_networking',
+			slug: 'networking',
+			name: 'Networking',
+			description: 'Mesh VPNs, DNS blockers, firewalls, IDS/IPS, routers, and zero-trust tunneling.'
+		},
+		{
+			id: 'sub_security',
+			slug: 'security',
+			name: 'Security & RE',
+			description: 'Password managers, encryption, sandboxing, auditing, and reverse engineering tools.'
+		},
+		{
+			id: 'sub_containers',
+			slug: 'containers',
+			name: 'Containers & VMs',
+			description: 'Docker, Podman, Proxmox, microVMs, Kubernetes alternatives, and orchestration.'
+		},
+		{
+			id: 'sub_monitoring',
+			slug: 'monitoring',
+			name: 'Monitoring & Ops',
+			description: 'Lightweight host metrics, uptime trackers, log viewers, and alerting.'
+		},
+		{
+			id: 'sub_storage',
+			slug: 'storage-backups',
+			name: 'Storage & Backups',
+			description: 'Encrypted backups, file sync, NAS filesystems, object storage, and archival tools.'
+		},
+		// Developer & Desktop
+		{
+			id: 'sub_editors',
+			slug: 'text-editors',
+			name: 'Text Editors',
+			description: 'Fast native code editors, IDEs, modal and non-modal text editors.'
+		},
+		{
+			id: 'sub_terminals',
+			slug: 'terminals',
+			name: 'Terminals',
+			description: 'GPU-accelerated terminal emulators, shells, multiplexers, and prompt engines.'
+		},
+		{
+			id: 'sub_linux',
+			slug: 'desktop-linux',
+			name: 'Desktop Linux',
+			description: 'Wayland compositors, window managers, bars, launchers, and desktop shells.'
 		},
 		{
 			id: 'sub_tiny',
 			slug: 'tiny-tools',
-			name: 'Tiny Engines & CLI',
-			description: 'Single-binary utilities, Rust/Go/Zig tools, and zero-bloat replacements for heavy apps.'
+			name: 'CLI & Tiny Engines',
+			description: 'Single-binary Rust/Go/Zig tools and zero-bloat replacements for heavy apps.'
 		},
 		{
-			id: 'sub_voice',
-			slug: 'voice-media',
-			name: 'Voice, 3D & Media',
-			description: 'Local STT/TTS, spatial interfaces, media pipelines, and generative tools.'
+			id: 'sub_devops',
+			slug: 'devops-git',
+			name: 'DevOps & Git',
+			description: 'Self-hosted Git forges, CI/CD runners, build systems, and deployment helpers.'
+		},
+		{
+			id: 'sub_databases',
+			slug: 'databases',
+			name: 'Databases & APIs',
+			description: 'Embedded SQL engines, Postgres tooling, API clients, and schema migrations.'
+		},
+		{
+			id: 'sub_browsers',
+			slug: 'browsers',
+			name: 'Browsers & Web',
+			description: 'Privacy-first browsers, headless web engines, extensions, and local web tools.'
+		},
+		// Tools, Utilities & Media
+		{
+			id: 'sub_tools',
+			slug: 'tools',
+			name: 'Tools',
+			description: 'High-leverage everyday software, workflows, and developer productivity tools.'
+		},
+		{
+			id: 'sub_utilities',
+			slug: 'utilities',
+			name: 'Utilities',
+			description: 'System utilities, screenshot/capture tools, clipboard managers, and file utilities.'
+		},
+		{
+			id: 'sub_media',
+			slug: 'media-streaming',
+			name: 'Media & Streaming',
+			description: 'Self-hosted media servers, audiobook/music players, photo libraries, and *arr stacks.'
+		},
+		{
+			id: 'sub_knowledge',
+			slug: 'knowledge-notes',
+			name: 'Knowledge & Notes',
+			description: 'Local-first wikis, markdown note apps, bookmarks, RSS readers, and document OCR.'
+		},
+		{
+			id: 'sub_automation',
+			slug: 'automation',
+			name: 'Smart Home & Automation',
+			description: 'Home Assistant, MQTT, local voice control, workflow triggers, and IoT.'
+		},
+		{
+			id: 'sub_crypto',
+			slug: 'crypto-tools',
+			name: 'Crypto Tools & Nodes',
+			description: 'Actual software only: self-hosted nodes, wallets, privacy tooling, and dev libraries.'
 		}
 	];
 

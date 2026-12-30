@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { CATEGORY_GROUPS, QUICK_CATEGORY_SLUGS } from '$lib/categories';
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
@@ -9,6 +10,28 @@
 	let { data }: { data: PageData } = $props();
 	let searchQuery = $state('');
 	let searchInput: HTMLInputElement | undefined = $state();
+	let categoriesOpen = $state(false);
+
+	let substackBySlug = $derived(new Map(data.substacks.map((s) => [s.slug, s])));
+
+	let quickSubstacks = $derived(
+		QUICK_CATEGORY_SLUGS.map((slug) => substackBySlug.get(slug)).filter(
+			(s): s is NonNullable<typeof s> => Boolean(s)
+		)
+	);
+
+	let groupedCategories = $derived(
+		CATEGORY_GROUPS.map((group) => ({
+			...group,
+			items: group.slugs
+				.map((slug) => substackBySlug.get(slug))
+				.filter((s): s is NonNullable<typeof s> => Boolean(s))
+		})).filter((g) => g.items.length > 0)
+	);
+
+	let activeSubstackName = $derived(
+		data.substackSlug ? (substackBySlug.get(data.substackSlug)?.name ?? data.substackSlug) : null
+	);
 
 	let visibleProjects = $derived(
 		data.projects.filter((p) => {
@@ -112,111 +135,152 @@
 	</div>
 </section>
 
-<!-- Controls Strip: Feeds, Sort Lanes, Search, Substacks -->
-<section class="mb-6 space-y-3">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap items-center gap-2">
-			<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
-				<a
-					href={buildUrl({ feed: 'hybrid' })}
-					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'hybrid'
-						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-				>
-					Hybrid
-				</a>
-				<a
-					href={buildUrl({ feed: 'ai' })}
-					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'ai'
-						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-				>
-					AI Feed
-				</a>
-				<a
-					href={buildUrl({ feed: 'people' })}
-					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'people'
-						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-				>
-					People Feed
-				</a>
-			</div>
-
-			<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
-				<a
-					href={buildUrl({ sort: 'rising' })}
-					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'rising'
-						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-				>
-					Rising
-				</a>
-				<a
-					href={buildUrl({ sort: 'loved' })}
-					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'loved'
-						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-				>
-					Most Loved
-				</a>
-				<a
-					href={buildUrl({ sort: 'recommended' })}
-					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'recommended'
-						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-				>
-					Recommended
-				</a>
-				<a
-					href={buildUrl({ sort: 'newest' })}
-					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'newest'
-						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
-				>
-					Just Dropped
-				</a>
-			</div>
-		</div>
-
-		<div class="w-full sm:w-72">
-			<label for="global-search" class="sr-only">Search projects and tags</label>
-			<input
-				bind:this={searchInput}
-				id="global-search"
-				type="search"
-				bind:value={searchQuery}
-				placeholder="Search tools, tags, @builders... (/)"
-				class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-			/>
-		</div>
-	</div>
-
+<!-- Organized Categories Strip -->
+<section class="mb-5">
 	<div class="flex flex-wrap items-center gap-1.5 text-xs">
 		<a
 			href={buildUrl({ substack: '' })}
 			class="rounded-full border px-2.5 py-1 transition-colors {!data.substackSlug
-				? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-				: 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
+				? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
+				: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
 		>
-			All Substacks
+			All
 		</a>
-		{#each data.substacks as sub}
+
+		{#each quickSubstacks as sub}
 			<a
 				href={buildUrl({ substack: sub.slug })}
 				class="rounded-full border px-2.5 py-1 transition-colors {data.substackSlug === sub.slug
-					? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-					: 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
+					? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
+					: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
 			>
 				{sub.name}
 			</a>
 		{/each}
+
+		{#if activeSubstackName && !QUICK_CATEGORY_SLUGS.includes(data.substackSlug)}
+			<span class="rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
+				{activeSubstackName}
+			</span>
+		{/if}
+
+		<button
+			type="button"
+			onclick={() => (categoriesOpen = !categoriesOpen)}
+			aria-expanded={categoriesOpen}
+			class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+		>
+			{categoriesOpen ? 'Hide Categories' : `All Categories (${data.substacks.length})`}
+		</button>
 	</div>
+
+	{#if categoriesOpen}
+		<div class="mt-3 grid grid-cols-1 gap-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
+			{#each groupedCategories as group}
+				<div>
+					<h2 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+						{group.label}
+					</h2>
+					<div class="flex flex-col gap-1">
+						{#each group.items as sub}
+							<a
+								href={buildUrl({ substack: sub.slug })}
+								onclick={() => (categoriesOpen = false)}
+								class="rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {data.substackSlug === sub.slug
+									? 'bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
+									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
+							>
+								{sub.name}
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/if}
 </section>
 
 <!-- Main Social Feed + Community Pulse Sidebar -->
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 	<div class="space-y-4 lg:col-span-2">
+		<!-- Search (left) + Feed & Sort Buttons (top right above posts) -->
+		<div class="flex flex-wrap items-center justify-between gap-2.5">
+			<div class="w-full sm:w-56">
+				<label for="global-search" class="sr-only">Search projects and tags</label>
+				<input
+					bind:this={searchInput}
+					id="global-search"
+					type="search"
+					bind:value={searchQuery}
+					placeholder="Search tools, tags... (/)"
+					class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+				/>
+			</div>
+
+			<div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+				<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-xs">
+					<a
+						href={buildUrl({ feed: 'hybrid' })}
+						class="rounded-[var(--radius-sm)] px-2.5 py-1 font-medium transition-colors {data.feed === 'hybrid'
+							? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+							: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+					>
+						Hybrid
+					</a>
+					<a
+						href={buildUrl({ feed: 'ai' })}
+						class="rounded-[var(--radius-sm)] px-2.5 py-1 font-medium transition-colors {data.feed === 'ai'
+							? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+							: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+					>
+						AI Feed
+					</a>
+					<a
+						href={buildUrl({ feed: 'people' })}
+						class="rounded-[var(--radius-sm)] px-2.5 py-1 font-medium transition-colors {data.feed === 'people'
+							? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+							: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+					>
+						People
+					</a>
+				</div>
+
+				<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-xs">
+					<a
+						href={buildUrl({ sort: 'rising' })}
+						class="rounded-[var(--radius-sm)] px-2 py-1 transition-colors {data.sort === 'rising'
+							? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+							: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+					>
+						Rising
+					</a>
+					<a
+						href={buildUrl({ sort: 'loved' })}
+						class="rounded-[var(--radius-sm)] px-2 py-1 transition-colors {data.sort === 'loved'
+							? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+							: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+					>
+						Loved
+					</a>
+					<a
+						href={buildUrl({ sort: 'recommended' })}
+						class="rounded-[var(--radius-sm)] px-2 py-1 transition-colors {data.sort === 'recommended'
+							? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+							: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+					>
+						Recommended
+					</a>
+					<a
+						href={buildUrl({ sort: 'newest' })}
+						class="rounded-[var(--radius-sm)] px-2 py-1 transition-colors {data.sort === 'newest'
+							? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+							: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+					>
+						New
+					</a>
+				</div>
+			</div>
+		</div>
 		{#if visibleProjects.length === 0}
 			<div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
 				No projects match this filter yet.
