@@ -1,9 +1,10 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { projects, stacks, substacks, user } from '$lib/server/db/schema';
+import { getUserSignals } from '$lib/server/signals';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const feed = url.searchParams.get('feed') ?? 'hybrid';
 	const substackSlug = url.searchParams.get('substack') ?? '';
 
@@ -52,12 +53,15 @@ export const load: PageServerLoad = async ({ url }) => {
 		.where(eq(user.stackVisibility, 'public'))
 		.limit(6);
 
+	const userSignals = locals.user ? await getUserSignals(db, locals.user.id) : {};
+
 	return {
 		feed,
 		substackSlug,
 		substacks: allSubstacks,
 		projects: filteredProjects,
 		stacks: featuredStacks,
-		publicLabs
+		publicLabs,
+		userSignals
 	};
 };

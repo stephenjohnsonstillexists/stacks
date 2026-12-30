@@ -1,8 +1,10 @@
 <script lang="ts">
+	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	let searchQuery = $state('');
+	let searchInput: HTMLInputElement | undefined = $state();
 
 	let visibleProjects = $derived(
 		data.projects.filter((p) => {
@@ -15,7 +17,22 @@
 			);
 		})
 	);
+
+	function handleWindowKeydown(event: KeyboardEvent) {
+		const target = event.target as HTMLElement | null;
+		const isTyping =
+			target &&
+			(target.tagName === 'INPUT' ||
+				target.tagName === 'TEXTAREA' ||
+				target.isContentEditable);
+		if (!isTyping && event.key === '/') {
+			event.preventDefault();
+			searchInput?.focus();
+		}
+	}
 </script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
 
 <section class="mb-8 flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6">
 	<div class="flex flex-wrap items-end justify-between gap-4">
@@ -29,10 +46,11 @@
 		<div class="w-full sm:w-80">
 			<label for="global-search" class="sr-only">Search projects and tags</label>
 			<input
+				bind:this={searchInput}
 				id="global-search"
 				type="search"
 				bind:value={searchQuery}
-				placeholder="Filter projects, tags, tools..."
+				placeholder="Filter projects, tags... (press /)"
 				class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
 			/>
 		</div>
@@ -156,36 +174,18 @@
 						</p>
 					{/if}
 
-					<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
-						<div class="flex flex-wrap items-center gap-2 text-xs">
-							<button
-								type="button"
-								title="I Recommend This"
-								class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--signal-recommend)] hover:text-[var(--text-primary)]"
-							>
-								<span class="h-1.5 w-1.5 rounded-full bg-[var(--signal-recommend)]"></span>
-								Recommend
-								<span class="font-mono text-[var(--text-primary)]">{project.recommendCount}</span>
-							</button>
-							<button
-								type="button"
-								title="Increase Visibility"
-								class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--signal-visibility)] hover:text-[var(--text-primary)]"
-							>
-								<span class="h-1.5 w-1.5 rounded-full bg-[var(--signal-visibility)]"></span>
-								Boost
-								<span class="font-mono text-[var(--text-primary)]">{project.visibilityCount}</span>
-							</button>
-							<button
-								type="button"
-								title="I Love This"
-								class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--signal-love)] hover:text-[var(--text-primary)]"
-							>
-								<span class="h-1.5 w-1.5 rounded-full bg-[var(--signal-love)]"></span>
-								Love
-								<span class="font-mono text-[var(--text-primary)]">{project.loveCount}</span>
-							</button>
-						</div>
+					<div class="mt-4 border-t border-[var(--border-subtle)] pt-3">
+						<SignalBar
+							targetType="project"
+							targetId={project.id}
+							initialCounts={{
+								recommendCount: project.recommendCount,
+								visibilityCount: project.visibilityCount,
+								loveCount: project.loveCount
+							}}
+							initialActive={data.userSignals[`project:${project.id}`] ?? []}
+							isSignedIn={Boolean(data.user)}
+						/>
 					</div>
 				</article>
 			{/each}
@@ -213,17 +213,31 @@
 						<p class="mt-2 text-[11px] text-[var(--text-muted)]">
 							Used in {stack.usedInLabsCount} public Stack{stack.usedInLabsCount === 1 ? '' : 's'}
 						</p>
+						<div class="mt-3">
+							<SignalBar
+								targetType="stack"
+								targetId={stack.id}
+								initialCounts={{
+									recommendCount: stack.recommendCount,
+									visibilityCount: stack.visibilityCount,
+									loveCount: stack.loveCount
+								}}
+								initialActive={data.userSignals[`stack:${stack.id}`] ?? []}
+								isSignedIn={Boolean(data.user)}
+								compact
+							/>
+						</div>
 					</div>
 				{/each}
 			</div>
 		</section>
 
 		<section
-			id="the-stack"
+			id="my-stack"
 			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
 		>
 			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				The Stack (Public Labs)
+				Public Stacks
 			</h2>
 			<div class="mt-4 space-y-3">
 				{#each data.publicLabs as lab}

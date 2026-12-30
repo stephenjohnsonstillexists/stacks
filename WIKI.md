@@ -59,9 +59,10 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
 - `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
 - `npm run db:seed`: Passed (founder profile, 6 Substacks, 5 Projects, 1 Official Stack seeded).
 - `npm run check`: Passed (0 errors, 0 warnings).
-- `npm run test`: Passed (2/2 schema tests passing).
+- `npm run test`: Passed (4/4 tests passing across schema and 3-signal voting service).
 - `npm run build`: Passed (production Node adapter bundle built cleanly).
-- Next steps: Implement interactive 3-signal voting endpoint, Project & Stack detail pages, "The Stack" profile editor, auth UI, and FTS5 search.
+- Completed features: Better Auth `/auth` sign-in/sign-up UI, session header with sign-out, `/api/signals` toggle endpoint, and interactive `<SignalBar>` component wired on both Projects and Purpose-Built Stacks (plus `/` keyboard shortcut to focus search).
+- Next steps: Project & Stack detail pages (Alternatives, Forks, auditable install modes, comments, "Add to My Stack"), followed by "My Stack" user profile pages & editor.
 
 ## Related Pages
 - `docs/DATA_MODEL.md`
