@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -17,6 +18,16 @@
 	let installRecommended = $state('');
 	let submitting = $state(false);
 	let errorMessage = $state('');
+	let prefilledFromQuery = $state(false);
+
+	$effect(() => {
+		if (prefilledFromQuery) return;
+		prefilledFromQuery = true;
+		const sharedUrl = page.url.searchParams.get('url')?.trim();
+		if (sharedUrl && !sourceUrl) {
+			sourceUrl = sharedUrl;
+		}
+	});
 
 	let substackId = $derived(substackOverride ?? data.substacks[0]?.id ?? '');
 

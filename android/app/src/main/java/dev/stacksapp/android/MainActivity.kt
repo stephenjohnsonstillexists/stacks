@@ -82,8 +82,28 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
         } else {
-            webView.loadUrl(currentBaseUrl())
+            val sharedUrl = extractSharedUrl(intent)
+            if (sharedUrl != null) {
+                webView.loadUrl("${currentBaseUrl()}/submit?url=${Uri.encode(sharedUrl)}")
+            } else {
+                webView.loadUrl(currentBaseUrl())
+            }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val sharedUrl = extractSharedUrl(intent)
+        if (sharedUrl != null) {
+            webView.loadUrl("${currentBaseUrl()}/submit?url=${Uri.encode(sharedUrl)}")
+        }
+    }
+
+    private fun extractSharedUrl(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+        val match = Regex("https?://\\S+").find(text)
+        return match?.value
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -97,11 +117,20 @@ class MainActivity : AppCompatActivity() {
         with(webView.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
-            databaseEnabled = true
             loadsImagesAutomatically = true
             allowFileAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            userAgentString = "$userAgentString StacksAndroid/0.1.0"
+            userAgentString = "$userAgentString StacksAndroid/0.2.0"
+        }
+
+        webView.setDownloadListener { url, _, _, _, _ ->
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Could not start download", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         webView.webViewClient = object : WebViewClient() {
