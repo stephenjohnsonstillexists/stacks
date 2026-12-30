@@ -10,6 +10,7 @@ import {
 	userStackEntries,
 	comments
 } from './schema';
+import { seedCategoryTerminals } from './seed-cat-terminals';
 import { seedExpansion } from './seed-expansion';
 import { seedLivingEcosystem } from './seed-ecosystem';
 import { seedSystemInventory } from './seed-system-inventory';
@@ -1293,8 +1294,9 @@ async function seed() {
 	const eco = await seedLivingEcosystem(db);
 	const exp = await seedExpansion(db);
 	const w3 = await seedWave3(db);
+	const terms = await seedCategoryTerminals(db);
 	console.log(
-		`Seed complete (+${inventoryCount} system tools, +${exp.projects + w3.projects} expansion tools, +${exp.stacks + w3.stacks} stacks, +${eco.alternativeEdges + exp.altEdges + w3.altEdges} alternative edges, +${eco.stackLinks + exp.stackItemLinks + w3.stackLinks} stack links, +${w3.commentsInserted} new comments).`
+		`Seed complete (+${inventoryCount} system tools, +${exp.projects + w3.projects + terms.projects} expansion tools, +${exp.stacks + w3.stacks + terms.stacks} stacks, +${eco.alternativeEdges + exp.altEdges + w3.altEdges + terms.altEdges} alternative edges, +${eco.stackLinks + exp.stackItemLinks + w3.stackLinks + terms.stackLinks} stack links, +${w3.commentsInserted} new comments).`
 	);
 }
 
