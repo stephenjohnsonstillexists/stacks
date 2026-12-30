@@ -3,6 +3,7 @@
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
+	import TrendingStacks from '$lib/components/TrendingStacks.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -226,7 +227,7 @@
 				<article
 					class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:border-[var(--border-strong)]"
 				>
-					<div class="flex items-start gap-4">
+					<div class="flex items-stretch gap-4">
 						<div class="min-w-0 flex-1">
 							<!-- Social Provenance Row -->
 							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -259,12 +260,23 @@
 									<span class="text-[var(--text-muted)]">&middot; {timeAgo(project.createdAt)}</span>
 								</div>
 
-								<a
-									href={buildUrl({ substack: project.substackSlug })}
-									class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-								>
-									{project.substackName}
-								</a>
+								<div class="flex items-center gap-1.5">
+									{#if project.sourceOrigin === 'distrowatch' && project.externalRank}
+										<span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
+											DistroWatch #{project.externalRank}
+										</span>
+									{:else if project.sourceOrigin && project.sourceOrigin !== 'community'}
+										<span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-mono uppercase text-[var(--text-muted)]">
+											{project.sourceOrigin}
+										</span>
+									{/if}
+									<a
+										href={buildUrl({ substack: project.substackSlug })}
+										class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+									>
+										{project.substackName}
+									</a>
+								</div>
 							</div>
 
 							<!-- Main Content -->
@@ -354,8 +366,8 @@
 							</div>
 						</div>
 
-						<!-- Vertical Icon-Only 3-Signal Right Rail -->
-						<div class="shrink-0 border-l border-[var(--border-subtle)] pl-3">
+						<!-- Vertical Icon-Only 3-Signal Right Rail (Centered) -->
+						<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-3">
 							<SignalBar
 								targetType="project"
 								targetId={project.id}
@@ -376,6 +388,13 @@
 
 	<!-- Right Community Sidebar -->
 	<aside class="space-y-6">
+		<!-- Top Ranked Stacks (Metric + Time Interval Dropdowns) -->
+		<TrendingStacks
+			initialStacks={data.stacks}
+			userSignals={data.userSignals}
+			isSignedIn={Boolean(data.user)}
+		/>
+
 		<!-- Latest Takes (Live Discussion Pulse) -->
 		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
 			<div class="flex items-center justify-between">
@@ -410,56 +429,6 @@
 							on {take.projectName} -&gt;
 						</p>
 					</a>
-				{/each}
-			</div>
-		</section>
-
-		<!-- Purpose-Built Stacks -->
-		<section
-			id="stacks"
-			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-		>
-			<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Purpose-Built Stacks
-			</h2>
-			<div class="mt-4 space-y-4">
-				{#each data.stacks as stack}
-					<div class="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4 last:border-b-0 last:pb-0">
-						<div class="min-w-0 flex-1">
-							<div class="flex flex-wrap items-center gap-1.5">
-								<h3 class="text-sm font-semibold">
-									<a
-										href="/stacks/{stack.slug}"
-										class="text-[var(--text-primary)] hover:text-[var(--accent)]"
-									>
-										{stack.name}
-									</a>
-								</h3>
-								<span class="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium uppercase text-indigo-300">
-									{stack.tier}
-								</span>
-							</div>
-							<p class="mt-1 text-xs text-[var(--text-secondary)]">{stack.purpose}</p>
-							<p class="mt-2 text-[11px] text-[var(--text-muted)]">
-								Running in {stack.usedInLabsCount} public Stack{stack.usedInLabsCount === 1 ? '' : 's'}
-							</p>
-						</div>
-
-						<div class="shrink-0">
-							<SignalBar
-								targetType="stack"
-								targetId={stack.id}
-								initialCounts={{
-									recommendCount: stack.recommendCount,
-									visibilityCount: stack.visibilityCount,
-									loveCount: stack.loveCount
-								}}
-								initialActive={data.userSignals[`stack:${stack.id}`] ?? []}
-								isSignedIn={Boolean(data.user)}
-								compact
-							/>
-						</div>
-					</div>
 				{/each}
 			</div>
 		</section>

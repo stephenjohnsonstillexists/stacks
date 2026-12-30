@@ -1,6 +1,6 @@
 export type DensityMode = 'compact' | 'comfortable' | 'spacious';
 export type RadiusMode = 'sharp' | 'crisp' | 'rounded' | 'soft';
-export type FontMode = 'sans' | 'mono';
+export type FontMode = 'inter' | 'jakarta' | 'grotesk' | 'mono';
 
 export interface ThemeTokens {
 	bgBase: string;
@@ -41,11 +41,12 @@ export const DEFAULT_LOOK: StacksLook = {
 	accentOverride: null,
 	density: 'comfortable',
 	radius: 'crisp',
-	font: 'sans',
+	font: 'inter',
 	customCss: ''
 };
 
 export const THEME_PRESETS: ThemePreset[] = [
+	// Dark Themes
 	{
 		id: 'dark',
 		name: 'True Dark',
@@ -206,17 +207,19 @@ export const THEME_PRESETS: ThemePreset[] = [
 			signalLove: '#ff2e97'
 		}
 	},
+
+	// High-Quality Light Themes
 	{
 		id: 'light',
 		name: 'Paper Light',
-		tagline: 'Clean high-contrast daylight mode',
+		tagline: 'Crisp studio white with sharp neutral ink',
 		colorScheme: 'light',
 		tokens: {
-			bgBase: '#f6f7f9',
+			bgBase: '#f5f6f8',
 			bgSurface: '#ffffff',
 			bgElevated: '#eef0f4',
-			borderSubtle: '#dce0e8',
-			borderStrong: '#bcc3d0',
+			borderSubtle: '#dfe3eb',
+			borderStrong: '#c0c7d4',
 			textPrimary: '#111318',
 			textSecondary: '#475063',
 			textMuted: '#6e778a',
@@ -224,6 +227,86 @@ export const THEME_PRESETS: ThemePreset[] = [
 			signalRecommend: '#16a34a',
 			signalVisibility: '#d97706',
 			signalLove: '#e11d48'
+		}
+	},
+	{
+		id: 'warm-ivory',
+		name: 'Warm Ivory',
+		tagline: 'Editorial linen paper with espresso ink & terracotta',
+		colorScheme: 'light',
+		tokens: {
+			bgBase: '#f6f3ec',
+			bgSurface: '#fdfbf7',
+			bgElevated: '#efeae0',
+			borderSubtle: '#e2dacb',
+			borderStrong: '#cabfa9',
+			textPrimary: '#1f1c18',
+			textSecondary: '#544c42',
+			textMuted: '#827769',
+			accent: '#c2410c',
+			signalRecommend: '#15803d',
+			signalVisibility: '#b45309',
+			signalLove: '#be123c'
+		}
+	},
+	{
+		id: 'catppuccin-latte',
+		name: 'Catppuccin Latte',
+		tagline: 'Soft pastel daylight with sapphire & mauve tones',
+		colorScheme: 'light',
+		tokens: {
+			bgBase: '#eff1f5',
+			bgSurface: '#fafbfc',
+			bgElevated: '#e6e9ef',
+			borderSubtle: '#ccd0da',
+			borderStrong: '#acb0be',
+			textPrimary: '#4c4f69',
+			textSecondary: '#5c5f77',
+			textMuted: '#7c7f93',
+			accent: '#8839ef',
+			signalRecommend: '#40a02b',
+			signalVisibility: '#df8e1d',
+			signalLove: '#d20f39'
+		}
+	},
+	{
+		id: 'solarized-light',
+		name: 'Solarized Light',
+		tagline: 'Classic low-glare parchment for long reading sessions',
+		colorScheme: 'light',
+		tokens: {
+			bgBase: '#eee8d5',
+			bgSurface: '#fdf6e3',
+			bgElevated: '#e5dec9',
+			borderSubtle: '#d8d0b8',
+			borderStrong: '#bfb69b',
+			textPrimary: '#073642',
+			textSecondary: '#586e75',
+			textMuted: '#839496',
+			accent: '#268bd2',
+			signalRecommend: '#859900',
+			signalVisibility: '#b58900',
+			signalLove: '#dc322f'
+		}
+	},
+	{
+		id: 'nord-snow',
+		name: 'Nord Snow',
+		tagline: 'Clean arctic frost white with steel blue accents',
+		colorScheme: 'light',
+		tokens: {
+			bgBase: '#eceff4',
+			bgSurface: '#f8f9fb',
+			bgElevated: '#e5e9f0',
+			borderSubtle: '#d8dee9',
+			borderStrong: '#b8c3d6',
+			textPrimary: '#2e3440',
+			textSecondary: '#434c5e',
+			textMuted: '#69758c',
+			accent: '#5e81ac',
+			signalRecommend: '#4f7a44',
+			signalVisibility: '#b57b1b',
+			signalLove: '#bf616a'
 		}
 	}
 ];
@@ -287,7 +370,13 @@ export function parseLookJson(raw: string): StacksLook | null {
 				? parsed.radius
 				: DEFAULT_LOOK.radius;
 
-		const font: FontMode = parsed.font === 'mono' ? 'mono' : 'sans';
+		const font: FontMode =
+			parsed.font === 'inter' ||
+			parsed.font === 'jakarta' ||
+			parsed.font === 'grotesk' ||
+			parsed.font === 'mono'
+				? parsed.font
+				: DEFAULT_LOOK.font;
 
 		const customCss =
 			typeof parsed.customCss === 'string' ? parsed.customCss.slice(0, 8000) : '';
@@ -323,10 +412,12 @@ export function lookToCssVars(look: StacksLook): Record<string, string> {
 		spacious: { cardPad: '1.625rem', stackGap: '1.375rem' }
 	};
 
-	const fontFamily =
-		look.font === 'mono'
-			? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
-			: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+	const fontMap: Record<FontMode, string> = {
+		inter: "'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif",
+		jakarta: "'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif",
+		grotesk: "'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif",
+		mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	};
 
 	return {
 		'--bg-base': preset.tokens.bgBase,
@@ -346,6 +437,7 @@ export function lookToCssVars(look: StacksLook): Record<string, string> {
 		'--radius-md': radiusMap[look.radius].md,
 		'--card-pad': densityMap[look.density].cardPad,
 		'--stack-gap': densityMap[look.density].stackGap,
-		'--font-body': fontFamily
+		'--font-body': fontMap[look.font],
+		'--font-mono': "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
 	};
 }

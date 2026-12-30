@@ -19,7 +19,7 @@
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 	<div class="space-y-6 lg:col-span-2">
 		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<div class="flex items-start gap-5">
+			<div class="flex items-stretch gap-5">
 				<div class="min-w-0 flex-1">
 					<div class="flex flex-wrap items-center gap-2">
 						<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
@@ -53,7 +53,7 @@
 					</div>
 				</div>
 
-				<div class="shrink-0 border-l border-[var(--border-subtle)] pl-4">
+				<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-4">
 					<SignalBar
 						targetType="stack"
 						targetId={data.stack.id}

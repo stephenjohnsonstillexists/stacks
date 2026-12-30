@@ -59,18 +59,19 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
 - `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
 - `npm run db:seed`: Passed (founder profile, 6 Substacks, 9 Projects, Alternatives, Fork lineage, 1 Official Stack, and initial comment seeded).
 - `npm run check`: Passed (0 errors, 0 warnings).
-- `npm run test`: Passed (11/11 tests passing across schema, 3-signal voting, comments, My Stack, profile visibility, and Theme Engine).
+- `npm run test`: Passed (13/13 tests passing across schema, 3-signal voting, comments, My Stack, profile visibility, Theme Engine, Stack rankings, and DistroWatch/multi-source ingestion).
 - `npm run build`: Passed (production Node adapter bundle built cleanly).
 - Completed features:
   - Better Auth `/auth` sign-in/sign-up UI & session header
-  - `/api/signals` toggle endpoint + `<SignalBar>` on Projects and Stacks
+  - `/api/signals` toggle endpoint + vertically centered icon-only right-rail `<SignalBar>` with hover tooltips
   - `/api/comments` & `/api/my-stack` endpoints + `<CommentSection>`, `<AddToStackButton>`, and `<InstallTabs>` (`Easy` / `Recommended` / `Secure` / `Manual`)
   - Project detail pages (`/projects/[slug]`) with Alternatives, Fork lineage, Used-In-Stacks cross-links, and auditable install snippets
   - Purpose-Built Stack detail pages (`/stacks/[slug]`) with ordered components, roles, Compose/manual install artifacts, and discussion
   - Personal Stack profiles & editor: `/u/[username]` (visibility-enforced public/unlisted/private view with one-click selective import), `/my-stack` (profile/handle/bio/hardware/visibility editor + item status manager), `/people` (searchable public Stacks directory), and `/api/profile`
-  - Theme Engine & Studio: 9 official presets (`True Dark`, `Pure Black`, `Tokyo Night`, `Catppuccin Mocha`, `Gruvbox Dark`, `Nord`, `Rose Pine`, `Feral Neon`, `Paper Light`), custom accent picker, density/radius/font controls, live Custom CSS editor, shareable Look JSON export/import, zero-FOUC persistence, slide-over drawer from header, and dedicated `/themes` page
-  - Social Discovery Polish & Submissions: Hero pulse banner with **Surprise Me** & **+ Drop a Find** (`/submit` + `POST /api/projects` boosting submitter trust score), sort lanes (`Rising`, `Most Loved`, `Recommended`, `Just Dropped`), deterministic `<AvatarBadge>` monograms, "Dropped by @handle" provenance with relative timestamps, inline **Latest Take** comment previews on feed cards, and a live **Latest Takes** discussion feed + **Active Builders** sidebar
-- Next steps: Create Community Stack form, public `/mod-log` transparency page, quiet Support page, keyboard navigation (`j`/`k`/`?`), and pushing commits to GitHub.
+  - Theme Engine & Studio: 13 official presets (8 dark + 5 high-quality light: `Paper Light`, `Warm Ivory`, `Catppuccin Latte`, `Solarized Light`, `Nord Snow`), refined typography (`Inter`, `Plus Jakarta Sans`, `Space Grotesk`, `JetBrains Mono`), custom accent picker, density/radius controls, live Custom CSS editor, shareable Look JSON export/import, zero-FOUC persistence, slide-over drawer, and `/themes`
+  - Social Discovery & Rankings: Hero pulse banner with **Surprise Me** & **+ Drop a Find** (`/submit` + `POST /api/projects`), sort lanes (`Rising`, `Most Loved`, `Recommended`, `Just Dropped`), deterministic `<AvatarBadge>`, inline **Latest Take** previews, **Top Ranked Stacks** right-sidebar widget (`TrendingStacks.svelte` + `GET /api/stacks/rankings`) with metric dropdown (`Trending Now`, `Most Popular`, `Most Downloaded`, `Most Loved`, `Most Recommended`) and timeframe dropdown (`24 Hours` through `All Time`), plus DistroWatch ranking badges on `Linux Distros`
+  - Multi-Source AI Feed Ingestion (`src/lib/server/ingestion.ts`, `POST /api/ingest`, `npm run ingest`): pulls and deduplicates from GitHub Trending, Hacker News (Show HN), Reddit (`r/selfhosted`, `r/LocalLLaMA`), DistroWatch Page Hit Rankings, and a pluggable X feed adapter (`X_FEED_URLS`)
+- Next steps: Run live `npm run ingest` pull (requires outbound network), add Create Community Stack form, public `/mod-log` transparency page, and push commits to GitHub.
 
 ## Related Pages
 - `docs/DATA_MODEL.md`

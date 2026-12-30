@@ -1,7 +1,8 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { comments, projects, stacks, substacks, user } from '$lib/server/db/schema';
+import { comments, projects, substacks, user } from '$lib/server/db/schema';
 import { getUserStackMap } from '$lib/server/my-stack';
+import { getRankedStacks } from '$lib/server/rankings';
 import { getUserSignals } from '$lib/server/signals';
 import type { PageServerLoad } from './$types';
 
@@ -93,6 +94,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			latestTake: latestTakeByProject.get(row.project.id) ?? null
 		}))
 		.sort((a, b) => {
+			if (substackSlug === 'linux-distros' && sort === 'rising') {
+				const rankA = a.externalRank ?? 9999;
+				const rankB = b.externalRank ?? 9999;
+				if (rankA !== rankB) return rankA - rankB;
+			}
 			if (sort === 'loved') return b.loveCount - a.loveCount;
 			if (sort === 'recommended') return b.recommendCount - a.recommendCount;
 			if (sort === 'newest') return b.createdAt.getTime() - a.createdAt.getTime();
@@ -102,11 +108,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			return scoreB - scoreA;
 		});
 
-	const featuredStacks = await db
-		.select()
-		.from(stacks)
-		.where(eq(stacks.status, 'active'))
-		.orderBy(desc(stacks.loveCount));
+	const featuredStacks = await getRankedStacks(db, {
+		metric: 'trending',
+		window: 'all',
+		limit: 6
+	});
 
 	const publicLabs = await db
 		.select({

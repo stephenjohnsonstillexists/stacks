@@ -292,10 +292,13 @@ async function seed() {
 			creatorName: 'CachyOS Team',
 			creatorUrl: 'https://github.com/CachyOS',
 			feedSource: 'people' as const,
+			sourceOrigin: 'distrowatch',
+			externalRank: 1,
+			externalScore: 3420,
 			substackId: 'sub_distros',
 			submittedById: 'user_mira',
 			license: 'GPL-3.0',
-			tags: JSON.stringify(['arch', 'distro', 'kernel', 'performance']),
+			tags: JSON.stringify(['arch', 'distro', 'kernel', 'distrowatch']),
 			platforms: JSON.stringify(['linux']),
 			hardwareNotes: 'Best on modern CPUs supporting x86-64-v3 or v4.',
 			installManual: 'Download the ISO from https://cachyos.org/download/ and verify SHA256.',
@@ -304,6 +307,34 @@ async function seed() {
 			loveCount: 18,
 			commentCount: 0,
 			createdAt: hoursAgo(14)
+		},
+		{
+			id: 'proj_mint',
+			slug: 'linux-mint',
+			name: 'Linux Mint',
+			tagline: 'Rock-solid Ubuntu/Debian desktop distro that just works out of the box.',
+			description:
+				'Linux Mint focuses on desktop polish, predictable updates, and zero telemetry, making it a perennial top DistroWatch favorite.',
+			sourceUrl: 'https://github.com/linuxmint',
+			homepageUrl: 'https://linuxmint.com',
+			creatorName: 'Linux Mint Team',
+			creatorUrl: 'https://github.com/linuxmint',
+			feedSource: 'ai' as const,
+			sourceOrigin: 'distrowatch',
+			externalRank: 2,
+			externalScore: 2890,
+			substackId: 'sub_distros',
+			submittedById: null,
+			license: 'GPL-3.0',
+			tags: JSON.stringify(['debian', 'distro', 'desktop', 'distrowatch']),
+			platforms: JSON.stringify(['linux']),
+			hardwareNotes: 'Runs smoothly on almost any x86_64 PC or laptop (2 GB+ RAM).',
+			installManual: 'Download ISO from https://linuxmint.com/download.php and verify GPG signature.',
+			recommendCount: 20,
+			visibilityCount: 8,
+			loveCount: 22,
+			commentCount: 0,
+			createdAt: hoursAgo(26)
 		},
 		{
 			id: 'proj_llamacpp',
@@ -466,9 +497,8 @@ async function seed() {
 		})
 		.onConflictDoNothing();
 
-	await db
-		.insert(stacks)
-		.values({
+	const seedStacks = [
+		{
 			id: 'stack_selfhost_baseline',
 			slug: 'secure-self-hosting-baseline',
 			name: 'Secure Self-Hosting Baseline',
@@ -476,7 +506,7 @@ async function seed() {
 				'Expose internal homelab services safely with automatic TLS, SSO/2FA, and lightweight host monitoring.',
 			description:
 				'A minimal, battle-tested foundation that runs comfortably on a Synology NAS or 1 GB RAM VPS without heavy enterprise overhead.',
-			tier: 'official',
+			tier: 'official' as const,
 			substackId: 'sub_homelab',
 			createdById: 'user_founder',
 			hardwareNotes: 'Runs on any x86_64 or ARM64 host with >= 512 MB RAM.',
@@ -484,14 +514,103 @@ async function seed() {
 				'services:\n  caddy:\n    image: caddy:2.9-alpine\n    restart: unless-stopped\n    ports:\n      - "80:80"\n      - "443:443"\n    volumes:\n      - ./Caddyfile:/etc/caddy/Caddyfile:ro\n      - caddy_data:/data\n  authelia:\n    image: authelia/authelia:4\n    restart: unless-stopped\n    volumes:\n      - ./authelia:/config\n  beszel:\n    image: henrygd/beszel:latest\n    restart: unless-stopped\n    ports:\n      - "127.0.0.1:8090:8090"\n    volumes:\n      - beszel_data:/beszel_data\nvolumes:\n  caddy_data:\n  beszel_data:',
 			installGuide:
 				'1. Deploy Caddy for automatic HTTPS.\n2. Wire Authelia forward_auth for SSO + TOTP.\n3. Add Beszel hub + agents for lightweight visibility.',
-			recommendCount: 16,
-			visibilityCount: 11,
-			loveCount: 19,
-			usedInLabsCount: 3,
-			createdAt: hoursAgo(30),
-			updatedAt: now
-		})
-		.onConflictDoNothing();
+			recommendCount: 28,
+			visibilityCount: 24,
+			loveCount: 34,
+			usedInLabsCount: 14,
+			downloadsCount: 412,
+			createdAt: hoursAgo(8),
+			updatedAt: hoursAgo(2)
+		},
+		{
+			id: 'stack_local_ai_rig',
+			slug: 'local-ai-agent-rig',
+			name: 'Local AI & Coding Agent Rig',
+			purpose: 'Run quantized local models and multi-node inference with zero cloud API bills.',
+			description:
+				'Combines llama.cpp for single-node speed with exo for pooling spare laptops and GPUs across your LAN.',
+			tier: 'official' as const,
+			substackId: 'sub_agents',
+			createdById: 'user_mira',
+			hardwareNotes: '16 GB+ RAM recommended; supports NVIDIA, AMD, Intel Arc, and Apple Silicon.',
+			installGuide:
+				'1. Build llama.cpp with Vulkan/CUDA/Metal.\n2. Add exo across secondary LAN machines.\n3. Point your coding agent to the OpenAI-compatible endpoint.',
+			recommendCount: 36,
+			visibilityCount: 31,
+			loveCount: 48,
+			usedInLabsCount: 22,
+			downloadsCount: 890,
+			createdAt: hoursAgo(24 * 4),
+			updatedAt: hoursAgo(24 * 3)
+		},
+		{
+			id: 'stack_wayland_dev',
+			slug: 'zero-bloat-wayland-workstation',
+			name: 'Zero-Bloat Wayland Workstation',
+			purpose: 'Keyboard-first Arch + Hyprland developer environment tuned for instant responsiveness.',
+			description:
+				'Built around Omarchy and CachyOS kernel optimizations for developers who want zero desktop friction.',
+			tier: 'community' as const,
+			substackId: 'sub_linux',
+			createdById: 'user_vex',
+			hardwareNotes: 'Any modern x86_64 laptop or desktop with Wayland GPU support.',
+			installGuide:
+				'1. Start from Omarchy or CachyOS base.\n2. Enable Hyprland keybind profiles.\n3. Layer lightweight CLI utilities.',
+			recommendCount: 19,
+			visibilityCount: 15,
+			loveCount: 27,
+			usedInLabsCount: 9,
+			downloadsCount: 325,
+			createdAt: hoursAgo(24 * 11),
+			updatedAt: hoursAgo(24 * 10)
+		},
+		{
+			id: 'stack_media_arr',
+			slug: 'automated-homelab-media-stack',
+			name: 'Automated Media & Arr Stack',
+			purpose: 'Hands-off media discovery, sorting, and streaming behind reverse proxy SSO.',
+			description:
+				'Classic self-hosted media automation foundation running cleanly on a NAS with Caddy + Authelia ingress.',
+			tier: 'official' as const,
+			substackId: 'sub_homelab',
+			createdById: 'user_kade',
+			hardwareNotes: 'Runs smoothly on Synology NAS or N100 Mini PC with >= 4 GB RAM.',
+			installGuide:
+				'1. Put Caddy + Authelia in front.\n2. Mount unified /data volume for hardlinks.\n3. Monitor host health with Beszel.',
+			recommendCount: 52,
+			visibilityCount: 18,
+			loveCount: 61,
+			usedInLabsCount: 41,
+			downloadsCount: 2140,
+			createdAt: hoursAgo(24 * 45),
+			updatedAt: hoursAgo(24 * 40)
+		},
+		{
+			id: 'stack_tiny_vps',
+			slug: 'tiny-vps-observability-kit',
+			name: 'Tiny VPS Observability Kit',
+			purpose: 'Monitor all your cloud micro-VMs and home boxes in under 30 MB of RAM.',
+			description:
+				'Ditches heavy Prometheus + Grafana clusters for Beszel + Caddy so free-tier VMs stay fast.',
+			tier: 'community' as const,
+			substackId: 'sub_tiny',
+			createdById: 'user_vex',
+			hardwareNotes: 'Works on 512 MB RAM micro-VMs (Oracle Free Tier / GCP e2-micro).',
+			installGuide:
+				'1. Deploy Beszel hub on your primary micro-VM.\n2. Install tiny agents on each host.\n3. Proxy securely over Tailscale + Caddy.',
+			recommendCount: 21,
+			visibilityCount: 9,
+			loveCount: 23,
+			usedInLabsCount: 17,
+			downloadsCount: 640,
+			createdAt: hoursAgo(24 * 150),
+			updatedAt: hoursAgo(24 * 140)
+		}
+	];
+
+	for (const st of seedStacks) {
+		await db.insert(stacks).values(st).onConflictDoNothing();
+	}
 
 	const seedStackItems = [
 		{

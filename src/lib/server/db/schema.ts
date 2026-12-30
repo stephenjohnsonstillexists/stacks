@@ -94,6 +94,10 @@ export const projects = sqliteTable(
 			onDelete: 'set null'
 		}),
 		feedSource: text('feed_source', { enum: ['ai', 'people'] }).notNull(),
+		sourceOrigin: text('source_origin').notNull().default('community'),
+		externalScore: integer('external_score').notNull().default(0),
+		externalRank: integer('external_rank'),
+		downloadsCount: integer('downloads_count').notNull().default(0),
 		substackId: text('substack_id')
 			.notNull()
 			.references(() => substacks.id, { onDelete: 'restrict' }),
@@ -187,6 +191,7 @@ export const stacks = sqliteTable('stacks', {
 	visibilityCount: integer('visibility_count').notNull().default(0),
 	loveCount: integer('love_count').notNull().default(0),
 	usedInLabsCount: integer('used_in_labs_count').notNull().default(0),
+	downloadsCount: integer('downloads_count').notNull().default(0),
 	status: text('status', { enum: ['active', 'removed'] }).notNull().default('active'),
 	createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()

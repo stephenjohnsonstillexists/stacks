@@ -8,10 +8,11 @@ import {
 
 describe('Stacks theme engine', () => {
 	it('provides multiple official dark and light presets with complete tokens', () => {
-		expect(THEME_PRESETS.length).toBeGreaterThanOrEqual(8);
+		expect(THEME_PRESETS.length).toBeGreaterThanOrEqual(12);
+		expect(THEME_PRESETS.filter((p) => p.colorScheme === 'light').length).toBeGreaterThanOrEqual(5);
 		expect(THEME_PRESETS.some((p) => p.id === 'dark')).toBe(true);
 		expect(THEME_PRESETS.some((p) => p.id === 'black')).toBe(true);
-		expect(THEME_PRESETS.some((p) => p.id === 'light')).toBe(true);
+		expect(THEME_PRESETS.some((p) => p.id === 'warm-ivory')).toBe(true);
 	});
 
 	it('parses valid shareable Look JSON and falls back cleanly on bad fields', () => {

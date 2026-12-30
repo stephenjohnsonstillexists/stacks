@@ -38,8 +38,10 @@
 	];
 
 	const fonts: { value: FontMode; label: string }[] = [
-		{ value: 'sans', label: 'System Sans' },
-		{ value: 'mono', label: 'Monospace' }
+		{ value: 'inter', label: 'Inter' },
+		{ value: 'jakarta', label: 'Jakarta' },
+		{ value: 'grotesk', label: 'Grotesk' },
+		{ value: 'mono', label: 'JetBrains Mono' }
 	];
 
 	async function copyLookJson() {
@@ -101,7 +103,7 @@
 	<section>
 		<div class="mb-3 flex items-center justify-between">
 			<h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Official Themes ({THEME_PRESETS.length})
+				Dark Themes ({THEME_PRESETS.filter((p) => p.colorScheme === 'dark').length})
 			</h3>
 			<button
 				type="button"
@@ -113,7 +115,7 @@
 		</div>
 
 		<div class="grid grid-cols-1 gap-2.5 {embedded ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}">
-			{#each THEME_PRESETS as preset}
+			{#each THEME_PRESETS.filter((p) => p.colorScheme === 'dark') as preset}
 				<button
 					type="button"
 					onclick={() => themeState.update({ presetId: preset.id, accentOverride: null })}
@@ -134,6 +136,41 @@
 							></span>
 							<span
 								class="h-3.5 w-3.5 rounded-full border border-white/15"
+								style="background-color: {preset.tokens.accent}"
+							></span>
+						</div>
+					</div>
+					<p class="text-[11px] text-[var(--text-muted)]">{preset.tagline}</p>
+				</button>
+			{/each}
+		</div>
+
+		<h3 class="mt-5 mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+			Light Themes ({THEME_PRESETS.filter((p) => p.colorScheme === 'light').length})
+		</h3>
+
+		<div class="grid grid-cols-1 gap-2.5 {embedded ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}">
+			{#each THEME_PRESETS.filter((p) => p.colorScheme === 'light') as preset}
+				<button
+					type="button"
+					onclick={() => themeState.update({ presetId: preset.id, accentOverride: null })}
+					class="flex flex-col gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors cursor-pointer {themeState.look.presetId === preset.id
+						? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+						: 'border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-strong)]'}"
+				>
+					<div class="flex items-center justify-between gap-2">
+						<span class="text-sm font-medium text-[var(--text-primary)]">{preset.name}</span>
+						<div class="flex items-center gap-1">
+							<span
+								class="h-3.5 w-3.5 rounded-full border border-black/15"
+								style="background-color: {preset.tokens.bgBase}"
+							></span>
+							<span
+								class="h-3.5 w-3.5 rounded-full border border-black/15"
+								style="background-color: {preset.tokens.bgSurface}"
+							></span>
+							<span
+								class="h-3.5 w-3.5 rounded-full border border-black/15"
 								style="background-color: {preset.tokens.accent}"
 							></span>
 						</div>

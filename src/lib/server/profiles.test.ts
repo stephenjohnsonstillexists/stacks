@@ -41,6 +41,10 @@ describe('user stack profiles and visibility rules', () => {
 				creator_url TEXT NOT NULL,
 				claimed_by_user_id TEXT,
 				feed_source TEXT NOT NULL,
+				source_origin TEXT NOT NULL DEFAULT 'community',
+				external_score INTEGER NOT NULL DEFAULT 0,
+				external_rank INTEGER,
+				downloads_count INTEGER NOT NULL DEFAULT 0,
 				substack_id TEXT NOT NULL,
 				submitted_by_id TEXT,
 				license TEXT,
@@ -76,6 +80,7 @@ describe('user stack profiles and visibility rules', () => {
 				visibility_count INTEGER NOT NULL DEFAULT 0,
 				love_count INTEGER NOT NULL DEFAULT 0,
 				used_in_labs_count INTEGER NOT NULL DEFAULT 0,
+				downloads_count INTEGER NOT NULL DEFAULT 0,
 				status TEXT NOT NULL DEFAULT 'active',
 				created_at INTEGER NOT NULL,
 				updated_at INTEGER NOT NULL
