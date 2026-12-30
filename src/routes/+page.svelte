@@ -80,7 +80,7 @@
 {/if}
 
 <!-- Main Social Feed + Community Pulse Sidebar -->
-<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
 	<div class="space-y-2.5 lg:col-span-2">
 		<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
@@ -166,7 +166,7 @@
 	</div>
 
 	<!-- Right Community Sidebar -->
-	<aside class="space-y-6">
+	<aside class="space-y-6 lg:border-l lg:border-[var(--border-subtle)] lg:pl-6">
 		<!-- Top Ranked Stacks (Metric + Time Interval Dropdowns) -->
 		<TrendingStacks
 			initialStacks={data.stacks}
