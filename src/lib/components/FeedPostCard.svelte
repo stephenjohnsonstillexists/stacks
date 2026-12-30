@@ -4,6 +4,7 @@
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
+	import { getDirectDownload, trackDownload } from '$lib/downloads';
 	import type { CommentView } from '$lib/server/comments';
 	import type { UsageStatus } from '$lib/server/my-stack';
 	import type { SignalType } from '$lib/server/signals';
@@ -14,6 +15,7 @@
 		name: string;
 		tagline: string;
 		sourceUrl: string;
+		homepageUrl?: string | null;
 		creatorName: string;
 		creatorUrl: string;
 		feedSource: 'ai' | 'people';
@@ -54,6 +56,7 @@
 	let countDelta = $state(0);
 
 	let displayCommentCount = $derived(project.commentCount + countDelta);
+	let directDownload = $derived(getDirectDownload(project));
 
 	function timeAgo(value: Date | string): string {
 		const date = typeof value === 'string' ? new Date(value) : value;
@@ -208,6 +211,32 @@
 					</div>
 
 					<div class="flex shrink-0 items-center gap-1.5">
+						{#if directDownload}
+							<a
+								href={directDownload.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								onclick={() => trackDownload('project', project.id)}
+								title={directDownload.label}
+								aria-label="{directDownload.label} for {project.name}"
+								class="inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									class="h-3.5 w-3.5"
+									aria-hidden="true"
+								>
+									<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+									<polyline points="7 10 12 15 17 10" />
+									<line x1="12" y1="15" x2="12" y2="3" />
+								</svg>
+							</a>
+						{/if}
 						<a
 							href={project.sourceUrl}
 							target="_blank"

@@ -6,10 +6,20 @@
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import ReportButton from '$lib/components/ReportButton.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
+	import { downloadTextFile, getDirectDownload, trackDownload } from '$lib/downloads';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	let installModalOpen = $state(false);
+
+	let directDownload = $derived(getDirectDownload(data.project));
+	let composeArtifact = $derived(
+		data.project.installRecommended?.includes('services:')
+			? data.project.installRecommended
+			: data.project.installSecure?.includes('services:')
+				? data.project.installSecure
+				: null
+	);
 
 	let hasInstallGuidance = $derived(
 		Boolean(
@@ -93,7 +103,34 @@
 					<span class="text-xs text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
 				</div>
 
-				<div class="flex items-center gap-1.5">
+				<div class="flex flex-wrap items-center gap-1.5">
+					{#if directDownload}
+						<a
+							href={directDownload.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							onclick={() => trackDownload('project', data.project.id)}
+							title={directDownload.label}
+							class="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+						>
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								class="h-3.5 w-3.5"
+								aria-hidden="true"
+							>
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+								<polyline points="7 10 12 15 17 10" />
+								<line x1="12" y1="15" x2="12" y2="3" />
+							</svg>
+							<span>Download</span>
+						</a>
+					{/if}
+
 					<button
 						type="button"
 						onclick={() => (installModalOpen = true)}
@@ -106,7 +143,7 @@
 						href={data.project.sourceUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+						class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
 					>
 						Source -&gt;
 					</a>
@@ -328,13 +365,38 @@
 						Auditable commands and Compose snippets. Always review before running.
 					</p>
 				</div>
-				<button
-					type="button"
-					onclick={() => (installModalOpen = false)}
-					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
-				>
-					Close
-				</button>
+				<div class="flex items-center gap-2">
+					{#if composeArtifact}
+						<button
+							type="button"
+							onclick={() => {
+								trackDownload('project', data.project.id);
+								downloadTextFile(`${data.project.slug}-compose.yaml`, composeArtifact);
+							}}
+							class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 cursor-pointer"
+						>
+							Download compose.yaml
+						</button>
+					{/if}
+					{#if directDownload}
+						<a
+							href={directDownload.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							onclick={() => trackDownload('project', data.project.id)}
+							class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+						>
+							{directDownload.label} -&gt;
+						</a>
+					{/if}
+					<button
+						type="button"
+						onclick={() => (installModalOpen = false)}
+						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+					>
+						Close
+					</button>
+				</div>
 			</div>
 
 			{#if hasInstallGuidance}

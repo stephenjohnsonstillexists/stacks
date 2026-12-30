@@ -5,6 +5,7 @@
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import ReportButton from '$lib/components/ReportButton.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
+	import { downloadTextFile, trackDownload } from '$lib/downloads';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -71,6 +72,33 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-1.5">
+			{#if data.stack.installCompose}
+				<button
+					type="button"
+					onclick={() => {
+						trackDownload('stack', data.stack.id);
+						downloadTextFile(`${data.stack.slug}-compose.yaml`, data.stack.installCompose ?? '');
+					}}
+					class="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90 cursor-pointer"
+				>
+					<svg
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="h-3.5 w-3.5"
+						aria-hidden="true"
+					>
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+						<polyline points="7 10 12 15 17 10" />
+						<line x1="12" y1="15" x2="12" y2="3" />
+					</svg>
+					<span>compose.yaml</span>
+				</button>
+			{/if}
+
 			{#if data.stack.installCompose || data.stack.installGuide}
 				<button
 					type="button"
