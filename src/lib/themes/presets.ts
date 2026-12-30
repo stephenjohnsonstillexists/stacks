@@ -1,6 +1,7 @@
 export type DensityMode = 'compact' | 'comfortable' | 'spacious';
 export type RadiusMode = 'sharp' | 'crisp' | 'rounded' | 'soft';
 export type FontMode = 'inter' | 'jakarta' | 'grotesk' | 'mono';
+export type ThemeCategory = 'dark' | 'bold' | 'light';
 
 export interface ThemeTokens {
 	bgBase: string;
@@ -22,6 +23,7 @@ export interface ThemePreset {
 	name: string;
 	tagline: string;
 	colorScheme: 'dark' | 'light';
+	category: ThemeCategory;
 	tokens: ThemeTokens;
 }
 
@@ -46,12 +48,13 @@ export const DEFAULT_LOOK: StacksLook = {
 };
 
 export const THEME_PRESETS: ThemePreset[] = [
-	// Dark Themes
+	// Classic Dark Themes
 	{
 		id: 'dark',
 		name: 'True Dark',
 		tagline: 'Restrained obsidian dark mode (default)',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#0b0c0e',
 			bgSurface: '#121418',
@@ -72,6 +75,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Pure Black',
 		tagline: 'Zero-glow OLED stealth black',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#000000',
 			bgSurface: '#090a0c',
@@ -92,6 +96,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Tokyo Night',
 		tagline: 'Deep storm indigo with neon highlights',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#16161e',
 			bgSurface: '#1a1b26',
@@ -112,6 +117,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Catppuccin Mocha',
 		tagline: 'Soothing pastel dark with mauve accent',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#11111b',
 			bgSurface: '#1e1e2e',
@@ -132,6 +138,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Gruvbox Dark',
 		tagline: 'Warm retro terminal palette',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#1d2021',
 			bgSurface: '#282828',
@@ -152,6 +159,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Nord',
 		tagline: 'Arctic slate and frost blue',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#242933',
 			bgSurface: '#2e3440',
@@ -172,6 +180,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Rose Pine',
 		tagline: 'Velvet dark with pine, rose, and gold',
 		colorScheme: 'dark',
+		category: 'dark',
 		tokens: {
 			bgBase: '#191724',
 			bgSurface: '#1f1d2e',
@@ -188,10 +197,55 @@ export const THEME_PRESETS: ThemePreset[] = [
 		}
 	},
 	{
+		id: 'dracula',
+		name: 'Dracula',
+		tagline: 'Punchy charcoal with vibrant purple, pink, and mint',
+		colorScheme: 'dark',
+		category: 'dark',
+		tokens: {
+			bgBase: '#1e1f29',
+			bgSurface: '#282a36',
+			bgElevated: '#343746',
+			borderSubtle: '#44475a',
+			borderStrong: '#5b5f78',
+			textPrimary: '#f8f8f2',
+			textSecondary: '#cfd2e6',
+			textMuted: '#8b92b2',
+			accent: '#bd93f9',
+			signalRecommend: '#50fa7b',
+			signalVisibility: '#ffb86c',
+			signalLove: '#ff79c6'
+		}
+	},
+	{
+		id: 'kanagawa',
+		name: 'Kanagawa',
+		tagline: 'Deep sumi ink with wave blue and autumn gold',
+		colorScheme: 'dark',
+		category: 'dark',
+		tokens: {
+			bgBase: '#16161d',
+			bgSurface: '#1f1f28',
+			bgElevated: '#2a2a37',
+			borderSubtle: '#363646',
+			borderStrong: '#54546d',
+			textPrimary: '#dcd7ba',
+			textSecondary: '#c8c093',
+			textMuted: '#727169',
+			accent: '#7e9cd8',
+			signalRecommend: '#98bb6c',
+			signalVisibility: '#e6c384',
+			signalLove: '#ff5d62'
+		}
+	},
+
+	// Bold & Expressive Themes
+	{
 		id: 'cyberpunk',
 		name: 'Feral Neon',
-		tagline: 'High-contrast controlled-chaos terminal vibe',
+		tagline: 'High-contrast controlled-chaos acid mint & magenta',
 		colorScheme: 'dark',
+		category: 'bold',
 		tokens: {
 			bgBase: '#07060d',
 			bgSurface: '#100e1c',
@@ -207,6 +261,132 @@ export const THEME_PRESETS: ThemePreset[] = [
 			signalLove: '#ff2e97'
 		}
 	},
+	{
+		id: 'matrix-crt',
+		name: 'Matrix CRT',
+		tagline: 'Razor-sharp phosphor green on pitch terminal black',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#020603',
+			bgSurface: '#071109',
+			bgElevated: '#0d1d11',
+			borderSubtle: '#163820',
+			borderStrong: '#245c34',
+			textPrimary: '#d7ffe0',
+			textSecondary: '#86d99a',
+			textMuted: '#478757',
+			accent: '#00e676',
+			signalRecommend: '#00e676',
+			signalVisibility: '#c6ff00',
+			signalLove: '#ff5252'
+		}
+	},
+	{
+		id: 'crimson-forge',
+		name: 'Crimson Forge',
+		tagline: 'Volcanic obsidian with molten crimson and ember',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#0d0708',
+			bgSurface: '#160d0f',
+			bgElevated: '#211316',
+			borderSubtle: '#381e24',
+			borderStrong: '#572c36',
+			textPrimary: '#fcecef',
+			textSecondary: '#d4aeb5',
+			textMuted: '#8f6870',
+			accent: '#ef4444',
+			signalRecommend: '#4ade80',
+			signalVisibility: '#fb923c',
+			signalLove: '#f43f5e'
+		}
+	},
+	{
+		id: 'synthwave-84',
+		name: 'Synthwave 84',
+		tagline: 'Outrun midnight plum with hot pink and laser cyan',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#1b132b',
+			bgSurface: '#24193a',
+			bgElevated: '#30224d',
+			borderSubtle: '#43306b',
+			borderStrong: '#614699',
+			textPrimary: '#f7ecff',
+			textSecondary: '#ccb8e8',
+			textMuted: '#8c76b0',
+			accent: '#ff4ecd',
+			signalRecommend: '#36f9f6',
+			signalVisibility: '#fede5d',
+			signalLove: '#ff4ecd'
+		}
+	},
+	{
+		id: 'everforest',
+		name: 'Everforest',
+		tagline: 'Deep mossy forest pine with warm sage and gold',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#1e2326',
+			bgSurface: '#272e33',
+			bgElevated: '#323c41',
+			borderSubtle: '#414b50',
+			borderStrong: '#56635f',
+			textPrimary: '#d3c6aa',
+			textSecondary: '#b2b8a8',
+			textMuted: '#859289',
+			accent: '#a7c080',
+			signalRecommend: '#83c092',
+			signalVisibility: '#dbbc7f',
+			signalLove: '#e67e80'
+		}
+	},
+	{
+		id: 'amber-terminal',
+		name: 'Amber Terminal',
+		tagline: 'Vintage monochrome amber phosphor hardware vibe',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#0c0904',
+			bgSurface: '#151008',
+			bgElevated: '#21180b',
+			borderSubtle: '#3a2a12',
+			borderStrong: '#5c421c',
+			textPrimary: '#ffe4b5',
+			textSecondary: '#d9a757',
+			textMuted: '#8c6932',
+			accent: '#ffb000',
+			signalRecommend: '#d4e157',
+			signalVisibility: '#ffb000',
+			signalLove: '#ff6e40'
+		}
+	},
+	{
+		id: 'cobalt-blueprint',
+		name: 'Cobalt Blueprint',
+		tagline: 'Deep royal engineering blue with bright gold accents',
+		colorScheme: 'dark',
+		category: 'bold',
+		tokens: {
+			bgBase: '#0d1b2e',
+			bgSurface: '#132742',
+			bgElevated: '#1b3559',
+			borderSubtle: '#264978',
+			borderStrong: '#3867a6',
+			textPrimary: '#edf5ff',
+			textSecondary: '#b0cae8',
+			textMuted: '#6f92ba',
+			accent: '#ffc600',
+			signalRecommend: '#3ad900',
+			signalVisibility: '#ffc600',
+			signalLove: '#ff628c'
+		}
+	},
 
 	// High-Quality Light Themes
 	{
@@ -214,6 +394,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Paper Light',
 		tagline: 'Crisp studio white with sharp neutral ink',
 		colorScheme: 'light',
+		category: 'light',
 		tokens: {
 			bgBase: '#f5f6f8',
 			bgSurface: '#ffffff',
@@ -234,6 +415,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Warm Ivory',
 		tagline: 'Editorial linen paper with espresso ink & terracotta',
 		colorScheme: 'light',
+		category: 'light',
 		tokens: {
 			bgBase: '#f6f3ec',
 			bgSurface: '#fdfbf7',
@@ -254,6 +436,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Catppuccin Latte',
 		tagline: 'Soft pastel daylight with sapphire & mauve tones',
 		colorScheme: 'light',
+		category: 'light',
 		tokens: {
 			bgBase: '#eff1f5',
 			bgSurface: '#fafbfc',
@@ -274,6 +457,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Solarized Light',
 		tagline: 'Classic low-glare parchment for long reading sessions',
 		colorScheme: 'light',
+		category: 'light',
 		tokens: {
 			bgBase: '#eee8d5',
 			bgSurface: '#fdf6e3',
@@ -294,6 +478,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 		name: 'Nord Snow',
 		tagline: 'Clean arctic frost white with steel blue accents',
 		colorScheme: 'light',
+		category: 'light',
 		tokens: {
 			bgBase: '#eceff4',
 			bgSurface: '#f8f9fb',
@@ -307,6 +492,69 @@ export const THEME_PRESETS: ThemePreset[] = [
 			signalRecommend: '#4f7a44',
 			signalVisibility: '#b57b1b',
 			signalLove: '#bf616a'
+		}
+	},
+	{
+		id: 'matcha-cream',
+		name: 'Matcha Cream',
+		tagline: 'Botanical sage cream with crisp forest emerald',
+		colorScheme: 'light',
+		category: 'light',
+		tokens: {
+			bgBase: '#edf2ec',
+			bgSurface: '#f8faf7',
+			bgElevated: '#e1eae0',
+			borderSubtle: '#cddbc9',
+			borderStrong: '#aec4a9',
+			textPrimary: '#1a291c',
+			textSecondary: '#3f5743',
+			textMuted: '#667f6a',
+			accent: '#15803d',
+			signalRecommend: '#15803d',
+			signalVisibility: '#ca8a04',
+			signalLove: '#be123c'
+		}
+	},
+	{
+		id: 'rose-dawn',
+		name: 'Rose Dawn',
+		tagline: 'Warm pearl blush with deep wine and berry accents',
+		colorScheme: 'light',
+		category: 'light',
+		tokens: {
+			bgBase: '#faf4ed',
+			bgSurface: '#fffaf3',
+			bgElevated: '#f2e9e1',
+			borderSubtle: '#dfdad9',
+			borderStrong: '#cecacd',
+			textPrimary: '#575279',
+			textSecondary: '#6e6a86',
+			textMuted: '#9893a5',
+			accent: '#b4637a',
+			signalRecommend: '#286983',
+			signalVisibility: '#ea9d34',
+			signalLove: '#b4637a'
+		}
+	},
+	{
+		id: 'bauhaus-daylight',
+		name: 'Bauhaus Daylight',
+		tagline: 'Bold stark white with high-contrast cobalt and vermilion',
+		colorScheme: 'light',
+		category: 'light',
+		tokens: {
+			bgBase: '#f4f4f0',
+			bgSurface: '#ffffff',
+			bgElevated: '#eaeae2',
+			borderSubtle: '#d0d0c4',
+			borderStrong: '#18181b',
+			textPrimary: '#111111',
+			textSecondary: '#3f3f46',
+			textMuted: '#71717a',
+			accent: '#1d4ed8',
+			signalRecommend: '#15803d',
+			signalVisibility: '#d97706',
+			signalLove: '#dc2626'
 		}
 	}
 ];

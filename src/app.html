@@ -19,7 +19,7 @@
 					var look = JSON.parse(raw);
 					if (!look || typeof look !== 'object') return;
 					var root = document.documentElement;
-					var lightThemes = ['light', 'warm-ivory', 'catppuccin-latte', 'solarized-light', 'nord-snow'];
+					var lightThemes = ['light', 'warm-ivory', 'catppuccin-latte', 'solarized-light', 'nord-snow', 'matcha-cream', 'rose-dawn', 'bauhaus-daylight'];
 					if (look.presetId) root.setAttribute('data-theme', look.presetId);
 					if (look.density) root.setAttribute('data-density', look.density);
 					root.style.colorScheme = lightThemes.indexOf(look.presetId) !== -1 ? 'light' : 'dark';
