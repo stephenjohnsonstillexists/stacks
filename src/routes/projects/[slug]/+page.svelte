@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
+	import AlternativesPanel from '$lib/components/AlternativesPanel.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import CommentSection from '$lib/components/CommentSection.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
@@ -276,6 +277,15 @@
 			</div>
 		</div>
 	</div>
+
+	<!-- Rich Alternatives & Comparisons Section -->
+	<AlternativesPanel
+		projectId={data.project.id}
+		projectName={data.project.name}
+		initialAlternatives={data.alternatives}
+		allTools={data.allTools}
+		isSignedIn={Boolean(data.user)}
+	/>
 
 	<!-- Compact Engagement Strip -->
 	<div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border-subtle)] py-2">

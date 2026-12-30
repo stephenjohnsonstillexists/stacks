@@ -33,6 +33,7 @@
 		visibilityCount: number;
 		loveCount: number;
 		commentCount: number;
+		altCount?: number;
 		createdAt: Date | string;
 	}
 
@@ -307,6 +308,15 @@
 					{#each project.tags.slice(0, 3) as tag}
 						<span>#{tag}</span>
 					{/each}
+					{#if (project.altCount ?? 0) > 0}
+						<span>&middot;</span>
+						<a
+							href="/projects/{project.slug}#alternatives"
+							class="font-medium text-[var(--accent)] hover:underline"
+						>
+							{project.altCount} {project.altCount === 1 ? 'alt' : 'alts'}
+						</a>
+					{/if}
 				</div>
 
 				<!-- Expandable Inline Comments Thread -->

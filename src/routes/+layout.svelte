@@ -68,6 +68,7 @@
 				</a>
 				<nav class="hidden sm:flex items-center gap-4 text-sm text-[var(--text-secondary)]">
 					<a href="/" class="hover:text-[var(--text-primary)]">Discover</a>
+					<a href="/alternatives" class="hover:text-[var(--text-primary)]">Alternatives</a>
 					<a href="/people" class="hover:text-[var(--text-primary)]">People</a>
 					<a href="/my-stack" class="hover:text-[var(--text-primary)]">My Stack</a>
 				</nav>

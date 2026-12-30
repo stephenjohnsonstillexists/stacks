@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		submitterImage: row.submitterImage
 	};
 
-	const alternatives = await db
+	const alternativesRaw = await db
 		.select({
 			id: projectAlternatives.id,
 			reason: projectAlternatives.reason,
@@ -55,12 +55,29 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			altSlug: projects.slug,
 			altName: projects.name,
 			altTagline: projects.tagline,
-			altLicense: projects.license
+			altLicense: projects.license,
+			altPlatforms: projects.platforms
 		})
 		.from(projectAlternatives)
 		.innerJoin(projects, eq(projectAlternatives.alternativeProjectId, projects.id))
 		.where(eq(projectAlternatives.projectId, project.id))
 		.orderBy(desc(projectAlternatives.upvotes));
+
+	const alternatives = alternativesRaw.map((a) => ({
+		...a,
+		altPlatforms: JSON.parse(a.altPlatforms) as string[]
+	}));
+
+	const allTools = await db
+		.select({
+			id: projects.id,
+			slug: projects.slug,
+			name: projects.name,
+			creatorName: projects.creatorName
+		})
+		.from(projects)
+		.where(eq(projects.status, 'active'))
+		.orderBy(asc(projects.name));
 
 	const forkRows = await db
 		.select({
@@ -153,6 +170,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	return {
 		project,
 		alternatives,
+		allTools,
 		forks: relatedForks.filter((f) => f.otherProject !== null),
 		usedInStacks,
 		pairedWith,

@@ -1,7 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
 import { matchesHardware } from '$lib/platforms';
 import { db } from '$lib/server/db';
-import { comments, projects, stackItems, substacks, user } from '$lib/server/db/schema';
+import { comments, projectAlternatives, projects, stackItems, substacks, user } from '$lib/server/db/schema';
 import { getUserStackMap } from '$lib/server/my-stack';
 import { getRankedStacks } from '$lib/server/rankings';
 import { getUserSignals } from '$lib/server/signals';
@@ -80,6 +80,14 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			};
 		});
 
+	const allAltRows = await db
+		.select({ projectId: projectAlternatives.projectId })
+		.from(projectAlternatives);
+	const altCountByProject = new Map<string, number>();
+	for (const a of allAltRows) {
+		altCountByProject.set(a.projectId, (altCountByProject.get(a.projectId) ?? 0) + 1);
+	}
+
 	const filteredProjects = rawProjects
 		.filter((row) => {
 			if (feed === 'ai' && row.project.feedSource !== 'ai') return false;
@@ -96,6 +104,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			submitterName: row.submitterName,
 			submitterUsername: row.submitterUsername,
 			submitterImage: row.submitterImage,
+			altCount: altCountByProject.get(row.project.id) ?? 0,
 			latestTake: latestTakeByProject.get(row.project.id) ?? null
 		}))
 		.filter((p) => {
