@@ -59,7 +59,7 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
 - `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
 - `npm run db:seed`: Passed (founder profile, 6 Substacks, 9 Projects, Alternatives, Fork lineage, 1 Official Stack, and initial comment seeded).
 - `npm run check`: Passed (0 errors, 0 warnings).
-- `npm run test`: Passed (8/8 tests passing across schema, 3-signal voting, comments, My Stack, and profile visibility rules).
+- `npm run test`: Passed (11/11 tests passing across schema, 3-signal voting, comments, My Stack, profile visibility, and Theme Engine).
 - `npm run build`: Passed (production Node adapter bundle built cleanly).
 - Completed features:
   - Better Auth `/auth` sign-in/sign-up UI & session header
@@ -68,6 +68,7 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
   - Project detail pages (`/projects/[slug]`) with Alternatives, Fork lineage, Used-In-Stacks cross-links, and auditable install snippets
   - Purpose-Built Stack detail pages (`/stacks/[slug]`) with ordered components, roles, Compose/manual install artifacts, and discussion
   - Personal Stack profiles & editor: `/u/[username]` (visibility-enforced public/unlisted/private view with one-click selective import), `/my-stack` (profile/handle/bio/hardware/visibility editor + item status manager), `/people` (searchable public Stacks directory), and `/api/profile`
+  - Theme Engine & Studio: 9 official presets (`True Dark`, `Pure Black`, `Tokyo Night`, `Catppuccin Mocha`, `Gruvbox Dark`, `Nord`, `Rose Pine`, `Feral Neon`, `Paper Light`), custom accent picker, density/radius/font controls, live Custom CSS editor, shareable Look JSON export/import, zero-FOUC persistence, slide-over drawer from header, and dedicated `/themes` page
 - Next steps: Submit Project & Create Community Stack flows, public `/mod-log` transparency page, quiet Support page, and UI/UX refinement pass.
 
 ## Related Pages

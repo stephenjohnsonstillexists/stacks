@@ -1,10 +1,24 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-density="comfortable">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="dark" />
+		<meta name="color-scheme" content="dark light" />
 		<title>Stacks - Discovery Engine for the AI Age</title>
+		<script>
+			(function () {
+				try {
+					var raw = localStorage.getItem('stacks:look:v1');
+					if (!raw) return;
+					var look = JSON.parse(raw);
+					if (!look || typeof look !== 'object') return;
+					var root = document.documentElement;
+					if (look.presetId) root.setAttribute('data-theme', look.presetId);
+					if (look.density) root.setAttribute('data-density', look.density);
+					root.style.colorScheme = look.presetId === 'light' ? 'light' : 'dark';
+				} catch (e) {}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>

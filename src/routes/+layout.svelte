@@ -1,17 +1,26 @@
 <script lang="ts">
 	import '../app.css';
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { authClient } from '$lib/auth-client';
+	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
+	import { getPresetById } from '$lib/themes/presets';
+	import { themeState } from '$lib/themes/store.svelte';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
-	let pureBlack = $state(false);
 	let signingOut = $state(false);
 
-	function toggleBlack() {
-		pureBlack = !pureBlack;
-		document.documentElement.setAttribute('data-theme', pureBlack ? 'black' : 'dark');
+	let activeThemeName = $derived(getPresetById(themeState.look.presetId).name);
+
+	onMount(() => {
+		themeState.init();
+	});
+
+	function handleWindowKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && themeState.studioOpen) {
+			themeState.studioOpen = false;
+		}
 	}
 
 	async function handleSignOut() {
@@ -24,6 +33,8 @@
 		}
 	}
 </script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="min-h-screen flex flex-col">
 	<header
@@ -48,16 +59,19 @@
 					<a href="/" class="hover:text-[var(--text-primary)]">Discover</a>
 					<a href="/people" class="hover:text-[var(--text-primary)]">People</a>
 					<a href="/my-stack" class="hover:text-[var(--text-primary)]">My Stack</a>
+					<a href="/themes" class="hover:text-[var(--text-primary)]">Themes</a>
 				</nav>
 			</div>
 
 			<div class="flex items-center gap-2">
 				<button
 					type="button"
-					onclick={toggleBlack}
-					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+					onclick={() => (themeState.studioOpen = !themeState.studioOpen)}
+					class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
 				>
-					{pureBlack ? 'True Dark' : 'Pure Black'}
+					<span class="h-2.5 w-2.5 rounded-full bg-[var(--accent)]"></span>
+					<span class="hidden sm:inline">{activeThemeName}</span>
+					<span class="sm:hidden">Theme</span>
 				</button>
 
 				{#if data.user}
@@ -77,7 +91,7 @@
 				{:else}
 					<a
 						href="/auth"
-						class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:bg-indigo-500"
+						class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
 					>
 						Sign In
 					</a>
@@ -85,6 +99,25 @@
 			</div>
 		</div>
 	</header>
+
+	{#if themeState.studioOpen}
+		<div class="fixed inset-0 z-40 flex justify-end bg-black/60 backdrop-blur-xs">
+			<button
+				type="button"
+				aria-label="Close Theme Studio backdrop"
+				onclick={() => (themeState.studioOpen = false)}
+				class="flex-1 cursor-default"
+			></button>
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-label="Theme Studio"
+				class="h-full w-full max-w-lg overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+			>
+				<ThemeStudio onClose={() => (themeState.studioOpen = false)} />
+			</div>
+		</div>
+	{/if}
 
 	<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
 		{@render children()}
