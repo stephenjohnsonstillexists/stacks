@@ -28,9 +28,27 @@
 				aria-label={labelFor(raw)}
 			>
 				{#if raw.toLowerCase() === 'linux'}
-					<!-- Linux Tux / Penguin (official Tux gold) -->
-					<svg viewBox="0 0 24 24" fill="#FCC624" class="h-3.5 w-3.5" aria-hidden="true">
-						<path d="M12 2c-2.6 0-4.2 1.8-4.2 4.7 0 1.4.4 2.7.2 3.8-.3 1.4-2.2 3.3-2.7 5.3-.4 1.6.4 3.2 1.8 3.8.5.2.9.6 1 1.1.2.8 1.2 1.3 2.6 1.3 1.1 0 1.6-.5 2.3-.5s1.2.5 2.3.5c1.4 0 2.4-.5 2.6-1.3.1-.5.5-.9 1-1.1 1.4-.6 2.2-2.2 1.8-3.8-.5-2-2.4-3.9-2.7-5.3-.2-1.1.2-2.4.2-3.8C16.2 3.8 14.6 2 12 2zm-1.6 4.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm3.2 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM12 9.2c1.1 0 2 .5 2 1.1 0 .5-.9 1.2-2 1.2s-2-.7-2-1.2c0-.6.9-1.1 2-1.1z" />
+					<!-- Linux Tux Penguin (multi-color classic penguin) -->
+					<svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+						<!-- Body & flippers -->
+						<path
+							d="M12 2.2c-2.3 0-3.8 1.6-3.8 4.1 0 1.2.2 2.2-.2 3.1-.7 1.4-2.5 3.1-2.8 5.2-.2 1.2.4 2.2 1.3 2.7l1.2-1.8c.2 1.8 1.7 3.5 4.3 3.5s4.1-1.7 4.3-3.5l1.2 1.8c.9-.5 1.5-1.5 1.3-2.7-.3-2.1-2.1-3.8-2.8-5.2-.4-.9-.2-1.9-.2-3.1 0-2.5-1.5-4.1-3.8-4.1z"
+							fill="#1F242D"
+							stroke="#D1D5DB"
+							stroke-width="0.6"
+						/>
+						<!-- White belly -->
+						<ellipse cx="12" cy="14.2" rx="3.4" ry="4.1" fill="#F8FAFC" />
+						<!-- Eyes -->
+						<circle cx="10.5" cy="6.1" r="1.05" fill="#F8FAFC" />
+						<circle cx="13.5" cy="6.1" r="1.05" fill="#F8FAFC" />
+						<circle cx="10.6" cy="6.1" r="0.5" fill="#111827" />
+						<circle cx="13.4" cy="6.1" r="0.5" fill="#111827" />
+						<!-- Beak -->
+						<path d="M10.4 7.7c.9-.5 2.3-.5 3.2 0 .3.2.2.8-.3 1.1-.7.5-1.9.5-2.6 0-.5-.3-.6-.9-.3-1.1z" fill="#F59E0B" />
+						<!-- Feet -->
+						<ellipse cx="8.9" cy="19.6" rx="2.3" ry="1.2" fill="#F59E0B" />
+						<ellipse cx="15.1" cy="19.6" rx="2.3" ry="1.2" fill="#F59E0B" />
 					</svg>
 				{:else if raw.toLowerCase() === 'macos'}
 					<!-- Apple (official silver) -->
