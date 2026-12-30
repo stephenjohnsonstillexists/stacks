@@ -16,6 +16,7 @@
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	let signingOut = $state(false);
 	let leftPanelExpanded = $state(false);
+	let mobileRankingsOpen = $state(false);
 
 	let activeThemeName = $derived(getPresetById(themeState.look.presetId).name);
 	let showPermanentRail = $derived(!page.url.pathname.startsWith('/auth'));
@@ -28,6 +29,7 @@
 		if (event.key === 'Escape') {
 			if (themeState.studioOpen) themeState.studioOpen = false;
 			if (leftPanelExpanded) leftPanelExpanded = false;
+			if (mobileRankingsOpen) mobileRankingsOpen = false;
 		}
 	}
 
@@ -59,7 +61,7 @@
 					</span>
 					<span>Stacks</span>
 					<span
-						class="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]"
+						class="hidden sm:inline rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]"
 					>
 						stacksapp.dev
 					</span>
@@ -71,7 +73,37 @@
 				</nav>
 			</div>
 
-			<div class="flex items-center gap-2">
+			<div class="flex items-center gap-1.5 sm:gap-2">
+				{#if showPermanentRail}
+					<button
+						type="button"
+						onclick={() => (mobileRankingsOpen = !mobileRankingsOpen)}
+						aria-expanded={mobileRankingsOpen}
+						aria-label="Open Ranked Stacks"
+						class="inline-flex lg:hidden items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1 text-xs font-medium transition-colors cursor-pointer {mobileRankingsOpen
+							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+							: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'}"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="h-3.5 w-3.5 text-[var(--accent)]"
+							aria-hidden="true"
+						>
+							<path d="M8 21h8" />
+							<path d="M12 17v4" />
+							<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+							<path d="M7 6H4v2a3 3 0 0 0 3 3" />
+							<path d="M17 6h3v2a3 3 0 0 1-3 3" />
+						</svg>
+						<span>Ranked</span>
+					</button>
+				{/if}
+
 				<a
 					href="/submit"
 					class="hidden sm:inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition-colors"
@@ -149,9 +181,9 @@
 				</div>
 			</main>
 
-			<!-- Permanent Flush Right Rail across every page -->
+			<!-- Desktop Permanent Flush Right Rail across every page (>= lg) -->
 			<aside
-				class="w-full shrink-0 border-t border-[var(--border-strong)] bg-[var(--bg-rail)] lg:w-[280px] lg:border-t-0 lg:border-l lg:border-[var(--border-strong)]"
+				class="hidden w-[280px] shrink-0 border-l border-[var(--border-strong)] bg-[var(--bg-rail)] lg:block"
 			>
 				<div class="space-y-4 p-4 lg:sticky lg:top-13">
 					<TrendingStacks
@@ -187,6 +219,86 @@
 				</div>
 			</aside>
 		</div>
+
+		<!-- Mobile Ranked Stacks & Builders Bottom Sheet (< lg) -->
+		{#if mobileRankingsOpen}
+			<div class="fixed inset-0 z-40 flex items-end justify-center bg-black/55 backdrop-blur-xs lg:hidden">
+				<button
+					type="button"
+					aria-label="Close Ranked Stacks sheet"
+					onclick={() => (mobileRankingsOpen = false)}
+					class="fixed inset-0 cursor-default"
+				></button>
+
+				<div
+					role="dialog"
+					aria-modal="true"
+					aria-label="Ranked Stacks and Builders"
+					class="relative z-10 flex max-h-[82vh] w-full flex-col rounded-t-[var(--radius-md)] border-t border-[var(--border-strong)] bg-[var(--bg-rail)] shadow-2xl"
+				>
+					<div class="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5">
+						<div class="flex items-center gap-2">
+							<span class="h-1 w-8 rounded-full bg-[var(--border-strong)]"></span>
+							<span class="text-xs font-semibold text-[var(--text-primary)]">
+								Rankings &amp; Builders
+							</span>
+						</div>
+						<button
+							type="button"
+							onclick={() => (mobileRankingsOpen = false)}
+							class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+						>
+							Close
+						</button>
+					</div>
+
+					<!-- svelte-ignore a11y_click_events_have_key_events -->
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div
+						onclick={(e) => {
+							const target = e.target as HTMLElement | null;
+							if (target?.closest('a')) {
+								mobileRankingsOpen = false;
+							}
+						}}
+						class="flex-1 space-y-5 overflow-y-auto p-4"
+					>
+						<TrendingStacks
+							initialStacks={data.rail.rankedStacks}
+							userSignals={data.rail.userSignals}
+							isSignedIn={Boolean(data.user)}
+						/>
+
+						<section>
+							<div class="flex items-center justify-between gap-2">
+								<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+									Builders
+								</h2>
+								<a href="/people" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+									All -&gt;
+								</a>
+							</div>
+							<div class="mt-2 grid grid-cols-2 gap-1.5">
+								{#each data.rail.publicLabs as lab}
+									<a
+										href={lab.username ? `/u/${lab.username}` : '/people'}
+										class="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5"
+									>
+										<AvatarBadge name={lab.name} image={lab.image} size="xs" />
+										<div class="min-w-0">
+											<p class="truncate text-xs font-medium text-[var(--text-primary)]">{lab.name}</p>
+											{#if lab.username}
+												<p class="truncate font-mono text-[10px] text-[var(--text-muted)]">@{lab.username}</p>
+											{/if}
+										</div>
+									</a>
+								{/each}
+							</div>
+						</section>
+					</div>
+				</div>
+			</div>
+		{/if}
 	{:else}
 		<main class="mx-auto w-full max-w-[620px] flex-1 px-5 py-6 sm:px-8">
 			{@render children()}
