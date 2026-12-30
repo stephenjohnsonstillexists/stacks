@@ -1,7 +1,22 @@
 import { json } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
-import { createComment } from '$lib/server/comments';
+import { createComment, listComments } from '$lib/server/comments';
 import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = async ({ url }) => {
+	const targetType = url.searchParams.get('targetType');
+	const targetId = url.searchParams.get('targetId');
+
+	if (targetType !== 'project' && targetType !== 'stack') {
+		return json({ error: 'Invalid targetType.' }, { status: 400 });
+	}
+	if (!targetId || !targetId.trim()) {
+		return json({ error: 'Missing targetId.' }, { status: 400 });
+	}
+
+	const items = await listComments(db, targetType, targetId.trim());
+	return json({ comments: items });
+};
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {

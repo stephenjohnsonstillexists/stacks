@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
-	import SignalBar from '$lib/components/SignalBar.svelte';
+	import FeedPostCard from '$lib/components/FeedPostCard.svelte';
 	import TrendingStacks from '$lib/components/TrendingStacks.svelte';
 	import type { PageData } from './$types';
 
@@ -155,164 +154,13 @@
 			</div>
 		{:else}
 			{#each visibleProjects as project}
-				<article
-					class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:border-[var(--border-strong)]"
-				>
-					<div class="flex items-stretch gap-4">
-						<div class="min-w-0 flex-1">
-							<!-- Social Provenance Row -->
-							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-								<div class="flex items-center gap-2">
-									{#if project.feedSource === 'people' && project.submitterName}
-										<AvatarBadge name={project.submitterName} size="xs" />
-										<span class="text-[var(--text-muted)]">
-											Dropped by
-											{#if project.submitterUsername}
-												<a
-													href="/u/{project.submitterUsername}"
-													class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
-												>
-													@{project.submitterUsername}
-												</a>
-											{:else}
-												<span class="font-medium text-[var(--text-secondary)]">
-													{project.submitterName}
-												</span>
-											{/if}
-										</span>
-									{:else}
-										<span
-											class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-500/20 text-[10px] font-bold text-indigo-300"
-										>
-											AI
-										</span>
-										<span class="text-[var(--text-muted)]">Spotted by AI Feed</span>
-									{/if}
-									<span class="text-[var(--text-muted)]">&middot; {timeAgo(project.createdAt)}</span>
-								</div>
-
-								<div class="flex items-center gap-1.5">
-									{#if project.sourceOrigin === 'distrowatch' && project.externalRank}
-										<span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
-											DistroWatch #{project.externalRank}
-										</span>
-									{:else if project.sourceOrigin && project.sourceOrigin !== 'community'}
-										<span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-mono uppercase text-[var(--text-muted)]">
-											{project.sourceOrigin}
-										</span>
-									{/if}
-									<a
-										href={buildUrl({ substack: project.substackSlug })}
-										class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-									>
-										{project.substackName}
-									</a>
-								</div>
-							</div>
-
-							<!-- Main Content -->
-							<div class="flex flex-wrap items-start justify-between gap-3">
-								<div class="min-w-0 flex-1">
-									<h2 class="text-lg font-semibold tracking-tight">
-										<a
-											href="/projects/{project.slug}"
-											class="text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors"
-										>
-											{project.name}
-										</a>
-									</h2>
-									<p class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-										{project.tagline}
-									</p>
-								</div>
-
-								<a
-									href={project.sourceUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
-								>
-									Original Source -&gt;
-								</a>
-							</div>
-
-							<!-- Attribution & Tags -->
-							<div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-								<span>
-									Built by
-									<a
-										href={project.creatorUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="text-[var(--text-secondary)] underline decoration-[var(--border-strong)] hover:text-[var(--text-primary)]"
-									>
-										{project.creatorName}
-									</a>
-								</span>
-								{#if project.license}
-									<span>&middot; {project.license}</span>
-								{/if}
-								{#each project.tags as tag}
-									<span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
-										#{tag}
-									</span>
-								{/each}
-							</div>
-
-							<!-- Inline Community Take Preview -->
-							{#if project.latestTake}
-								<a
-									href="/projects/{project.slug}"
-									class="mt-3.5 flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 hover:border-[var(--border-strong)]"
-								>
-									<AvatarBadge name={project.latestTake.authorName} size="xs" />
-									<div class="min-w-0 flex-1 text-xs">
-										<span class="font-medium text-[var(--text-secondary)]">
-											{project.latestTake.authorUsername
-												? `@${project.latestTake.authorUsername}`
-												: project.latestTake.authorName}
-										</span>
-										<span class="ml-1.5 text-[var(--text-muted)]">
-											&ldquo;{project.latestTake.body}&rdquo;
-										</span>
-									</div>
-								</a>
-							{/if}
-
-							<!-- Card Footer -->
-							<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs">
-								<a
-									href="/projects/{project.slug}"
-									class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-								>
-									{project.commentCount} take{project.commentCount === 1 ? '' : 's'} &middot; Install &amp; Alternatives -&gt;
-								</a>
-								<AddToStackButton
-									targetType="project"
-									targetId={project.id}
-									initialStatus={data.userStackMap[`project:${project.id}`] ?? null}
-									isSignedIn={Boolean(data.user)}
-									compact
-								/>
-							</div>
-						</div>
-
-						<!-- Vertical Icon-Only 3-Signal Right Rail (Centered) -->
-						<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-3">
-							<SignalBar
-								targetType="project"
-								targetId={project.id}
-								initialCounts={{
-									recommendCount: project.recommendCount,
-									visibilityCount: project.visibilityCount,
-									loveCount: project.loveCount
-								}}
-								initialActive={data.userSignals[`project:${project.id}`] ?? []}
-								isSignedIn={Boolean(data.user)}
-							/>
-						</div>
-					</div>
-				</article>
+				<FeedPostCard
+					{project}
+					activeSignals={data.userSignals[`project:${project.id}`] ?? []}
+					myStackStatus={data.userStackMap[`project:${project.id}`] ?? null}
+					isSignedIn={Boolean(data.user)}
+					categoryHref={buildUrl({ substack: project.substackSlug })}
+				/>
 			{/each}
 		{/if}
 	</div>
