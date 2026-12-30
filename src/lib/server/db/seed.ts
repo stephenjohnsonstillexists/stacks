@@ -10,6 +10,7 @@ import {
 	userStackEntries,
 	comments
 } from './schema';
+import { seedLivingEcosystem } from './seed-ecosystem';
 import { seedSystemInventory } from './seed-system-inventory';
 
 const now = new Date();
@@ -1287,7 +1288,10 @@ async function seed() {
 	}
 
 	const inventoryCount = await seedSystemInventory(db);
-	console.log(`Seed complete (+${inventoryCount} system inventory tools).`);
+	const eco = await seedLivingEcosystem(db);
+	console.log(
+		`Seed complete (+${inventoryCount} system tools, +${eco.alternativeEdges} alternative edges, +${eco.stackLinks} stack links).`
+	);
 }
 
 seed()

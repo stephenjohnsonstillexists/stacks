@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { asc, desc, eq, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, or } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import {
 	projectAlternatives,
@@ -110,6 +110,42 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.where(eq(stackItems.projectId, project.id))
 		.orderBy(asc(stacks.name));
 
+	// Compute "Paired With" co-occurring tools from real Stacks
+	let pairedWith: Array<{ slug: string; name: string; sharedStacks: number }> = [];
+	if (usedInStacks.length > 0) {
+		const stackIds = usedInStacks.map((s) => s.id);
+		const altIds = new Set(alternatives.map((a) => a.altId));
+		const coRows = await db
+			.select({
+				projectId: projects.id,
+				slug: projects.slug,
+				name: projects.name
+			})
+			.from(stackItems)
+			.innerJoin(projects, eq(stackItems.projectId, projects.id))
+			.where(
+				and(
+					inArray(stackItems.stackId, stackIds),
+					ne(stackItems.projectId, project.id),
+					eq(projects.status, 'active')
+				)
+			);
+
+		const counts = new Map<string, { slug: string; name: string; sharedStacks: number }>();
+		for (const r of coRows) {
+			if (altIds.has(r.projectId)) continue;
+			const cur = counts.get(r.projectId);
+			if (cur) {
+				cur.sharedStacks += 1;
+			} else {
+				counts.set(r.projectId, { slug: r.slug, name: r.name, sharedStacks: 1 });
+			}
+		}
+		pairedWith = [...counts.values()]
+			.sort((a, b) => b.sharedStacks - a.sharedStacks || a.name.localeCompare(b.name))
+			.slice(0, 6);
+	}
+
 	const projectComments = await listComments(db, 'project', project.id);
 	const userSignals = locals.user ? await getUserSignals(db, locals.user.id) : {};
 	const userStackMap = locals.user ? await getUserStackMap(db, locals.user.id) : {};
@@ -119,6 +155,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		alternatives,
 		forks: relatedForks.filter((f) => f.otherProject !== null),
 		usedInStacks,
+		pairedWith,
 		comments: projectComments,
 		activeSignals: userSignals[`project:${project.id}`] ?? [],
 		myStackStatus: userStackMap[`project:${project.id}`] ?? null

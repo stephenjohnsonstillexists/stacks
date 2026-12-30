@@ -170,46 +170,68 @@
 					{/each}
 				</div>
 
-				{#if data.alternatives.length > 0 || data.forks.length > 0 || data.usedInStacks.length > 0}
-					<div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
-						{#if data.alternatives.length > 0}
-							<span class="text-[var(--text-muted)]">Alts:</span>
-							{#each data.alternatives as alt}
-								<a
-									href="/projects/{alt.altSlug}"
-									title={alt.reason}
-									class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-								>
-									{alt.altName}
-								</a>
-							{/each}
-						{/if}
-
-						{#if data.forks.length > 0}
-							<span class="text-[var(--text-muted)]">Forks:</span>
-							{#each data.forks as fork}
-								{#if fork.otherProject}
-									<a
-										href="/projects/{fork.otherProject.slug}"
-										title={fork.summary}
-										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-									>
-										{fork.otherProject.name}
-									</a>
+				{#if data.alternatives.length > 0 || data.forks.length > 0 || data.usedInStacks.length > 0 || data.pairedWith.length > 0}
+					<div class="mt-2.5 space-y-1.5 text-[11px]">
+						{#if data.alternatives.length > 0 || data.forks.length > 0}
+							<div class="flex flex-wrap items-center gap-1.5">
+								{#if data.alternatives.length > 0}
+									<span class="text-[var(--text-muted)]">Alts:</span>
+									{#each data.alternatives as alt}
+										<a
+											href="/projects/{alt.altSlug}"
+											title={alt.reason}
+											class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+										>
+											{alt.altName}
+										</a>
+									{/each}
 								{/if}
-							{/each}
+
+								{#if data.forks.length > 0}
+									<span class="ml-1 text-[var(--text-muted)]">Forks:</span>
+									{#each data.forks as fork}
+										{#if fork.otherProject}
+											<a
+												href="/projects/{fork.otherProject.slug}"
+												title={fork.summary}
+												class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+											>
+												{fork.otherProject.name}
+											</a>
+										{/if}
+									{/each}
+								{/if}
+							</div>
 						{/if}
 
 						{#if data.usedInStacks.length > 0}
-							<span class="text-[var(--text-muted)]">In Stacks:</span>
-							{#each data.usedInStacks as s}
-								<a
-									href="/stacks/{s.slug}"
-									class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--accent)] hover:border-[var(--accent)]"
-								>
-									{s.name}
-								</a>
-							{/each}
+							<div class="flex flex-wrap items-center gap-1.5">
+								<span class="text-[var(--text-muted)]">In Stacks:</span>
+								{#each data.usedInStacks as s}
+									<a
+										href="/stacks/{s.slug}"
+										title={s.role}
+										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--accent)] hover:border-[var(--accent)]"
+									>
+										{s.name}
+									</a>
+								{/each}
+							</div>
+						{/if}
+
+						{#if data.pairedWith.length > 0}
+							<div class="flex flex-wrap items-center gap-1.5">
+								<span class="text-[var(--text-muted)]">Paired With:</span>
+								{#each data.pairedWith as peer}
+									<a
+										href="/projects/{peer.slug}"
+										title="Used together in {peer.sharedStacks} stack{peer.sharedStacks === 1 ? '' : 's'}"
+										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+									>
+										{peer.name}
+									</a>
+								{/each}
+							</div>
 						{/if}
 					</div>
 				{/if}
