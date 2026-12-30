@@ -215,7 +215,7 @@
 			<!-- Row 3: Compact Metadata Line with OS/Platform Icons -->
 			<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--text-muted)]">
 				{#if project.platforms.length > 0}
-					<PlatformIcons platforms={project.platforms} />
+					<PlatformIcons platforms={project.platforms} size="md" />
 					<span>&middot;</span>
 				{/if}
 				{#if project.license}
