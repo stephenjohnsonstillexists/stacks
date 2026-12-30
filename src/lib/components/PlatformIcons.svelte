@@ -29,7 +29,7 @@
 	<div class="inline-flex items-center gap-1.5">
 		{#each platforms as raw}
 			<span
-				class="group/plat relative inline-flex {boxClass} items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+				class="group/plat relative inline-flex {boxClass} items-center justify-center transition-transform hover:scale-110"
 				title={labelFor(raw)}
 				aria-label={labelFor(raw)}
 			>
