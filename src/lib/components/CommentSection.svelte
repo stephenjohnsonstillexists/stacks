@@ -65,19 +65,19 @@
 </script>
 
 <!-- Seamless X-style Inline Reply Composer -->
-<div class="border-b border-[var(--border-subtle)] py-3.5">
+<div class="border-b border-[var(--border-subtle)] py-2.5">
 	{#if isSignedIn}
-		<form onsubmit={submitComment} class="flex items-start gap-3">
-			<AvatarBadge name={currentUserName ?? 'Builder'} size="md" />
+		<form onsubmit={submitComment} class="flex items-center gap-2.5">
+			<AvatarBadge name={currentUserName ?? 'Builder'} size="sm" />
 			<div class="min-w-0 flex-1">
 				<label for="comment-body" class="sr-only">Post your reply</label>
-				<textarea
+				<input
 					id="comment-body"
-					rows={2}
+					type="text"
 					bind:value={bodyText}
 					placeholder="Post your reply"
-					class="w-full resize-none bg-transparent py-1 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-				></textarea>
+					class="w-full bg-transparent py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+				/>
 				{#if errorMessage}
 					<p class="mt-1 text-xs text-rose-400" role="alert">{errorMessage}</p>
 				{/if}
@@ -85,7 +85,7 @@
 			<button
 				type="submit"
 				disabled={submitting || !bodyText.trim()}
-				class="shrink-0 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
+				class="shrink-0 rounded-full bg-[var(--accent)] px-3.5 py-1 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
 			>
 				{submitting ? '...' : 'Reply'}
 			</button>
@@ -111,13 +111,13 @@
 		</p>
 	{:else}
 		{#each allComments as comment}
-			<div class="flex items-start gap-3 py-3.5">
+			<div class="flex items-start gap-2.5 py-2.5">
 				{#if comment.author.username}
 					<a href="/u/{comment.author.username}" aria-label={comment.author.name}>
-						<AvatarBadge name={comment.author.name} size="md" />
+						<AvatarBadge name={comment.author.name} size="sm" />
 					</a>
 				{:else}
-					<AvatarBadge name={comment.author.name} size="md" />
+					<AvatarBadge name={comment.author.name} size="sm" />
 				{/if}
 
 				<div class="min-w-0 flex-1">
@@ -129,7 +129,7 @@
 							>
 								{comment.author.name}
 							</a>
-							<span class="font-mono text-[var(--text-muted)]">
+							<span class="font-mono text-[11px] text-[var(--text-muted)]">
 								@{comment.author.username}
 							</span>
 						{:else}
@@ -137,7 +137,7 @@
 						{/if}
 						<span class="text-[var(--text-muted)]">&middot; {timeAgo(comment.createdAt)}</span>
 					</div>
-					<p class="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-primary)]">
+					<p class="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed text-[var(--text-primary)]">
 						{comment.body}
 					</p>
 				</div>

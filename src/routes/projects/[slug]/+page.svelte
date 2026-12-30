@@ -36,7 +36,7 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<div class="mb-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+<div class="mb-3 flex items-center gap-2 text-xs text-[var(--text-muted)]">
 	<a href="/" class="hover:text-[var(--text-primary)]">&lt;- Back</a>
 	<span>&middot;</span>
 	<a href="/?substack={data.project.substackSlug}" class="hover:text-[var(--text-primary)]">
@@ -44,272 +44,224 @@
 	</a>
 </div>
 
-<div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-	<!-- Unified X-Style Single Thread Column (Post + Reply Composer + Comments) -->
-	<article class="min-w-0">
-		<!-- Post Author / Tool Header -->
-		<div class="flex items-start justify-between gap-3">
-			<div class="flex items-center gap-3">
-				{#if data.project.feedSource === 'people' && data.project.submitterName}
-					{#if data.project.submitterUsername}
-						<a href="/u/{data.project.submitterUsername}">
-							<AvatarBadge name={data.project.submitterName} size="md" />
-						</a>
-					{:else}
-						<AvatarBadge name={data.project.submitterName} size="md" />
-					{/if}
-					<div>
-						<div class="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
-							{#if data.project.submitterUsername}
-								<a href="/u/{data.project.submitterUsername}" class="hover:underline">
-									{data.project.submitterName}
-								</a>
-							{:else}
-								<span>{data.project.submitterName}</span>
-							{/if}
-						</div>
-						<div class="font-mono text-xs text-[var(--text-muted)]">
-							{data.project.submitterUsername ? `@${data.project.submitterUsername}` : 'People Feed'}
-						</div>
-					</div>
+<!-- Compact Unified X-Style Thread (Ranked Stacks rail sits permanently on the right via layout) -->
+<article class="min-w-0">
+	<!-- Compact Header -->
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<div class="flex items-center gap-2.5">
+			{#if data.project.feedSource === 'people' && data.project.submitterName}
+				{#if data.project.submitterUsername}
+					<a href="/u/{data.project.submitterUsername}">
+						<AvatarBadge name={data.project.submitterName} size="sm" />
+					</a>
 				{:else}
-					<span
-						class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
-					>
-						AI
-					</span>
-					<div>
-						<div class="text-sm font-semibold text-[var(--text-primary)]">Stacks AI</div>
-						<div class="font-mono text-xs text-[var(--text-muted)]">
-							@{data.project.sourceOrigin !== 'community' ? data.project.sourceOrigin : 'ai'}
-						</div>
-					</div>
+					<AvatarBadge name={data.project.submitterName} size="sm" />
 				{/if}
-			</div>
-
-			<!-- Compact Top-Right Actions -->
-			<div class="flex flex-wrap items-center gap-2">
-				<button
-					type="button"
-					onclick={() => (installModalOpen = true)}
-					class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+				<div class="flex flex-wrap items-baseline gap-1.5 text-xs">
+					{#if data.project.submitterUsername}
+						<a href="/u/{data.project.submitterUsername}" class="font-semibold text-[var(--text-primary)] hover:underline">
+							{data.project.submitterName}
+						</a>
+						<span class="font-mono text-[var(--text-muted)]">@{data.project.submitterUsername}</span>
+					{:else}
+						<span class="font-semibold text-[var(--text-primary)]">{data.project.submitterName}</span>
+					{/if}
+					<span class="text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
+				</div>
+			{:else}
+				<span
+					class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent)]"
 				>
-					Install Guidance
-				</button>
+					AI
+				</span>
+				<div class="flex items-baseline gap-1.5 text-xs">
+					<span class="font-semibold text-[var(--text-primary)]">Stacks AI</span>
+					<span class="font-mono text-[var(--text-muted)]">
+						@{data.project.sourceOrigin !== 'community' ? data.project.sourceOrigin : 'ai'}
+					</span>
+					<span class="text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
+				</div>
+			{/if}
+		</div>
 
+		<div class="flex items-center gap-1.5">
+			<button
+				type="button"
+				onclick={() => (installModalOpen = true)}
+				class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+			>
+				Install Guidance
+			</button>
+
+			<a
+				href={data.project.sourceUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+			>
+				Source -&gt;
+			</a>
+
+			<AddToStackButton
+				targetType="project"
+				targetId={data.project.id}
+				initialStatus={data.myStackStatus}
+				isSignedIn={Boolean(data.user)}
+				iconOnly
+			/>
+		</div>
+	</div>
+
+	<!-- Compact Tool Body -->
+	<div class="mt-2.5">
+		<div class="flex flex-wrap items-baseline gap-2">
+			<h1 class="text-lg font-bold tracking-tight text-[var(--text-primary)]">
 				<a
-					href={data.project.sourceUrl}
+					href={data.project.creatorUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+					class="font-normal text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
 				>
-					Source -&gt;
+					{data.project.creatorName}
 				</a>
+				<span class="mx-0.5 text-[var(--text-muted)]">/</span>
+				<span>{data.project.name}</span>
+			</h1>
 
-				<AddToStackButton
-					targetType="project"
-					targetId={data.project.id}
-					initialStatus={data.myStackStatus}
-					isSignedIn={Boolean(data.user)}
-					iconOnly
-				/>
-			</div>
-		</div>
-
-		<!-- Tool Title & Body (Flows seamlessly like an X post) -->
-		<div class="mt-4">
-			<div class="flex flex-wrap items-baseline gap-2">
-				<h1 class="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-					<a
-						href={data.project.creatorUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="font-normal text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-					>
-						{data.project.creatorName}
-					</a>
-					<span class="mx-0.5 text-[var(--text-muted)]">/</span>
-					<span>{data.project.name}</span>
-				</h1>
-
-				{#if data.project.sourceOrigin === 'distrowatch' && data.project.externalRank}
-					<span class="rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
-						DistroWatch #{data.project.externalRank}
-					</span>
-				{/if}
-			</div>
-
-			<p class="mt-2 text-[15px] leading-relaxed text-[var(--text-primary)]">
-				{data.project.tagline}
-			</p>
-
-			{#if data.project.description && data.project.description !== data.project.tagline}
-				<p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-					{data.project.description}
-				</p>
-			{/if}
-
-			{#if data.project.hardwareNotes}
-				<p class="mt-3 text-xs text-[var(--text-muted)]">
-					<span class="font-medium text-[var(--text-secondary)]">Hardware:</span>
-					{data.project.hardwareNotes}
-				</p>
-			{/if}
-
-			<!-- Tags + Timestamp Metadata Strip (X-style) -->
-			<div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-				<span>{formatTimestamp(data.project.createdAt)}</span>
-				{#if data.project.license}
-					<span>&middot;</span>
-					<span class="font-mono text-[var(--text-secondary)]">{data.project.license}</span>
-				{/if}
-				{#if data.project.platforms.length > 0}
-					<span>&middot;</span>
-					<span class="font-mono">{data.project.platforms.join(' / ')}</span>
-				{/if}
-				{#each data.project.tags as tag}
-					<span class="text-[var(--accent)]">#{tag}</span>
-				{/each}
-			</div>
-		</div>
-
-		<!-- Engagement & Signals Strip (Hairline Top & Bottom like X) -->
-		<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
-			<div class="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
-				<span class="inline-flex items-center gap-1.5">
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						class="h-4 w-4 text-[var(--text-muted)]"
-						aria-hidden="true"
-					>
-						<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-					</svg>
-					<span class="font-mono">{data.comments.length}</span>
+			{#if data.project.sourceOrigin === 'distrowatch' && data.project.externalRank}
+				<span class="rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[10px] font-mono font-semibold text-amber-400">
+					DW #{data.project.externalRank}
 				</span>
+			{/if}
 
-				<SignalBar
-					targetType="project"
-					targetId={data.project.id}
-					initialCounts={{
-						recommendCount: data.project.recommendCount,
-						visibilityCount: data.project.visibilityCount,
-						loveCount: data.project.loveCount
-					}}
-					initialActive={data.activeSignals}
-					isSignedIn={Boolean(data.user)}
-					orientation="horizontal"
-					compact
-				/>
-			</div>
-
-			<div class="flex items-center gap-3 text-xs">
-				{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
-					<a
-						href={data.project.homepageUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-					>
-						Website -&gt;
-					</a>
-				{/if}
-			</div>
+			{#if data.project.license}
+				<span class="font-mono text-[11px] text-[var(--text-muted)]">{data.project.license}</span>
+			{/if}
 		</div>
 
-		<!-- Unified Reply Composer & Comments Thread (Directly attached, zero separate bubble) -->
-		<CommentSection
-			targetType="project"
-			targetId={data.project.id}
-			initialComments={data.comments}
-			isSignedIn={Boolean(data.user)}
-			currentUserName={data.user?.name ?? null}
-		/>
-	</article>
+		<p class="mt-1.5 text-sm leading-snug text-[var(--text-primary)]">
+			{data.project.tagline}
+		</p>
 
-	<!-- Clean Right Context Rail -->
-	<aside class="space-y-5 lg:border-l lg:border-[var(--border-subtle)] lg:pl-5">
-		<section class="pb-4 border-b border-[var(--border-subtle)]">
-			<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Alternatives ({data.alternatives.length})
-			</h2>
-			{#if data.alternatives.length === 0}
-				<p class="mt-2 text-xs text-[var(--text-muted)]">No alternatives linked yet.</p>
-			{:else}
-				<div class="mt-2.5 space-y-2.5">
+		{#if data.project.description && data.project.description !== data.project.tagline}
+			<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+				{data.project.description}
+			</p>
+		{/if}
+
+		<!-- Compact Inline Context: Hardware, Platforms, Tags, Alternatives, Forks, Stacks -->
+		<div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-muted)]">
+			{#if data.project.platforms.length > 0}
+				<span class="font-mono text-[var(--text-secondary)]">{data.project.platforms.join(' / ')}</span>
+			{/if}
+			{#if data.project.hardwareNotes}
+				<span>&middot; {data.project.hardwareNotes}</span>
+			{/if}
+			{#each data.project.tags as tag}
+				<span class="text-[var(--accent)]">#{tag}</span>
+			{/each}
+		</div>
+
+		{#if data.alternatives.length > 0 || data.forks.length > 0 || data.usedInStacks.length > 0}
+			<div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+				{#if data.alternatives.length > 0}
+					<span class="text-[var(--text-muted)]">Alts:</span>
 					{#each data.alternatives as alt}
 						<a
 							href="/projects/{alt.altSlug}"
-							class="block rounded-[var(--radius-sm)] px-2 py-1.5 -mx-2 transition-colors hover:bg-[var(--bg-surface)]"
+							title={alt.reason}
+							class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
 						>
-							<div class="flex items-center justify-between gap-2">
-								<span class="text-xs font-semibold text-[var(--text-primary)]">{alt.altName}</span>
-								{#if alt.altLicense}
-									<span class="text-[10px] font-mono text-[var(--text-muted)]">{alt.altLicense}</span>
-								{/if}
-							</div>
-							<p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">{alt.reason}</p>
+							{alt.altName}
 						</a>
 					{/each}
-				</div>
-			{/if}
-		</section>
+				{/if}
 
-		{#if data.forks.length > 0}
-			<section class="pb-4 border-b border-[var(--border-subtle)]">
-				<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-					Fork Lineage ({data.forks.length})
-				</h2>
-				<div class="mt-2.5 space-y-2.5">
+				{#if data.forks.length > 0}
+					<span class="text-[var(--text-muted)]">Forks:</span>
 					{#each data.forks as fork}
 						{#if fork.otherProject}
 							<a
 								href="/projects/{fork.otherProject.slug}"
-								class="block rounded-[var(--radius-sm)] px-2 py-1.5 -mx-2 transition-colors hover:bg-[var(--bg-surface)]"
+								title={fork.summary}
+								class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
 							>
-								<div class="flex items-center justify-between gap-2">
-									<span class="text-xs font-semibold text-[var(--text-primary)]">
-										{fork.otherProject.name}
-									</span>
-									<span class="text-[10px] uppercase text-[var(--accent)]">
-										{fork.direction === 'upstream' ? 'Upstream' : fork.forkType.replace('_', ' ')}
-									</span>
-								</div>
-								<p class="mt-0.5 text-[11px] text-[var(--text-secondary)]">{fork.summary}</p>
+								{fork.otherProject.name}
 							</a>
 						{/if}
 					{/each}
-				</div>
-			</section>
-		{/if}
+				{/if}
 
-		{#if data.usedInStacks.length > 0}
-			<section>
-				<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-					Used In Stacks
-				</h2>
-				<div class="mt-2.5 space-y-2">
+				{#if data.usedInStacks.length > 0}
+					<span class="text-[var(--text-muted)]">In Stacks:</span>
 					{#each data.usedInStacks as s}
 						<a
 							href="/stacks/{s.slug}"
-							class="block rounded-[var(--radius-sm)] px-2 py-1.5 -mx-2 transition-colors hover:bg-[var(--bg-surface)]"
+							class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--accent)] hover:border-[var(--accent)]"
 						>
-							<div class="flex items-center justify-between gap-2">
-								<span class="text-xs font-semibold text-[var(--text-primary)]">{s.name}</span>
-								<span class="text-[10px] uppercase text-[var(--accent)]">{s.tier}</span>
-							</div>
-							<p class="mt-0.5 text-[11px] text-[var(--text-muted)]">Role: {s.role}</p>
+							{s.name}
 						</a>
 					{/each}
-				</div>
-			</section>
+				{/if}
+			</div>
 		{/if}
-	</aside>
-</div>
+	</div>
+
+	<!-- Compact Engagement Strip -->
+	<div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border-subtle)] py-2">
+		<div class="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+			<span class="inline-flex items-center gap-1">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="h-3.5 w-3.5 text-[var(--text-muted)]"
+					aria-hidden="true"
+				>
+					<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+				</svg>
+				<span class="font-mono">{data.comments.length}</span>
+			</span>
+
+			<SignalBar
+				targetType="project"
+				targetId={data.project.id}
+				initialCounts={{
+					recommendCount: data.project.recommendCount,
+					visibilityCount: data.project.visibilityCount,
+					loveCount: data.project.loveCount
+				}}
+				initialActive={data.activeSignals}
+				isSignedIn={Boolean(data.user)}
+				orientation="horizontal"
+				compact
+			/>
+		</div>
+
+		{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
+			<a
+				href={data.project.homepageUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+			>
+				Website -&gt;
+			</a>
+		{/if}
+	</div>
+
+	<!-- Unified Reply Composer & Compact Comments Thread -->
+	<CommentSection
+		targetType="project"
+		targetId={data.project.id}
+		initialComments={data.comments}
+		isSignedIn={Boolean(data.user)}
+		currentUserName={data.user?.name ?? null}
+	/>
+</article>
 
 <!-- Install Guidance Pop-Out Modal -->
 {#if installModalOpen}
