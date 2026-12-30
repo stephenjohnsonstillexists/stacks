@@ -46,7 +46,7 @@
 </div>
 
 <!-- Compact Unified X-Style Thread (Ranked Stacks rail sits permanently on the right via layout) -->
-<article class="min-w-0">
+<article class="min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
 	<!-- Compact Header -->
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div class="flex items-center gap-2.5">
