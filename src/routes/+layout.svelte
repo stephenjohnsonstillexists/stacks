@@ -3,6 +3,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { authClient } from '$lib/auth-client';
+	import StacksLogo from '$lib/components/StacksLogo.svelte';
 	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
 	import { getPresetById } from '$lib/themes/presets';
 	import { themeState } from '$lib/themes/store.svelte';
@@ -42,11 +43,9 @@
 	>
 		<div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
 			<div class="flex items-center gap-6">
-				<a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-base">
-					<span
-						class="inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-xs font-bold text-white"
-					>
-						S
+				<a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]">
+					<span class="text-[var(--accent)]">
+						<StacksLogo size={26} />
 					</span>
 					<span>Stacks</span>
 					<span
