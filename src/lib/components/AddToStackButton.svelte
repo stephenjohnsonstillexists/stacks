@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { UsageStatus } from '$lib/server/my-stack';
+	import { toast } from '$lib/toast.svelte';
 
 	interface Props {
 		targetType: 'project' | 'stack';
@@ -45,6 +46,7 @@
 			}
 			if (res.ok) {
 				statusOverride = usageStatus;
+				toast.show('Added to My Stack', { actionLabel: 'View', actionHref: '/my-stack' });
 			}
 		} finally {
 			pending = false;
@@ -62,6 +64,7 @@
 			});
 			if (res.ok) {
 				statusOverride = null;
+				toast.show('Removed from My Stack');
 			}
 		} finally {
 			pending = false;

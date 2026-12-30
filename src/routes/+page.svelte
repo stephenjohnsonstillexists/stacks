@@ -8,6 +8,10 @@
 	let { data }: { data: PageData } = $props();
 	let searchQuery = $state('');
 	let searchInput: HTMLInputElement | undefined = $state();
+	let visibleCount = $state(20);
+	let loadMoreSentinel: HTMLDivElement | undefined = $state();
+
+	const BATCH_SIZE = 20;
 
 	let activeSubstackName = $derived(
 		data.substackSlug
@@ -18,7 +22,7 @@
 	let activePlatformLabel = $derived(data.platform ? getPlatformLabel(data.platform) : null);
 	let activeHardwareLabel = $derived(data.hw ? getHardwareLabel(data.hw) : null);
 
-	let visibleProjects = $derived(
+	let filteredProjects = $derived(
 		data.projects.filter((p) => {
 			if (!searchQuery.trim()) return true;
 			const q = searchQuery.toLowerCase();
@@ -30,6 +34,32 @@
 			);
 		})
 	);
+
+	let visibleProjects = $derived(filteredProjects.slice(0, visibleCount));
+	let hasMore = $derived(visibleCount < filteredProjects.length);
+
+	// Reset scroll batch whenever active feed/filters/search change
+	$effect(() => {
+		const _key = `${data.feed}|${data.sort}|${data.substackSlug}|${data.platform}|${data.hw}|${searchQuery}`;
+		void _key;
+		visibleCount = BATCH_SIZE;
+	});
+
+	// Auto-load next batch seamlessly as the user approaches the bottom
+	$effect(() => {
+		const el = loadMoreSentinel;
+		if (!el || !hasMore) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					visibleCount = Math.min(filteredProjects.length, visibleCount + BATCH_SIZE);
+				}
+			},
+			{ rootMargin: '420px' }
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	});
 
 	function buildUrl(params: {
 		feed?: string;
@@ -201,7 +231,7 @@
 			<a href="/submit" class="ml-1 text-[var(--accent)] underline">Drop the first one.</a>
 		</div>
 	{:else}
-		{#each visibleProjects as project}
+		{#each visibleProjects as project (project.id)}
 			<FeedPostCard
 				{project}
 				activeSignals={data.userSignals[`project:${project.id}`] ?? []}
@@ -210,5 +240,14 @@
 				categoryHref={buildUrl({ substack: project.substackSlug })}
 			/>
 		{/each}
+
+		{#if hasMore}
+			<div
+				bind:this={loadMoreSentinel}
+				class="py-4 text-center text-[11px] font-mono text-[var(--text-muted)]"
+			>
+				Loading more tools ({visibleProjects.length} of {filteredProjects.length})...
+			</div>
+		{/if}
 	{/if}
 </div>

@@ -5,9 +5,11 @@
 	import { page } from '$app/state';
 	import { authClient } from '$lib/auth-client';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import LeftFilterRail from '$lib/components/LeftFilterRail.svelte';
 	import StacksLogo from '$lib/components/StacksLogo.svelte';
 	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
+	import ToastHost from '$lib/components/ToastHost.svelte';
 	import TrendingStacks from '$lib/components/TrendingStacks.svelte';
 	import { getPresetById } from '$lib/themes/presets';
 	import { themeState } from '$lib/themes/store.svelte';
@@ -17,6 +19,7 @@
 	let signingOut = $state(false);
 	let leftPanelExpanded = $state(false);
 	let mobileRankingsOpen = $state(false);
+	let paletteOpen = $state(false);
 
 	let activeThemeName = $derived(getPresetById(themeState.look.presetId).name);
 	let showPermanentRail = $derived(!page.url.pathname.startsWith('/auth'));
@@ -26,7 +29,13 @@
 	});
 
 	function handleWindowKeydown(event: KeyboardEvent) {
+		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			paletteOpen = !paletteOpen;
+			return;
+		}
 		if (event.key === 'Escape') {
+			if (paletteOpen) paletteOpen = false;
 			if (themeState.studioOpen) themeState.studioOpen = false;
 			if (leftPanelExpanded) leftPanelExpanded = false;
 			if (mobileRankingsOpen) mobileRankingsOpen = false;
@@ -75,6 +84,19 @@
 			</div>
 
 			<div class="flex items-center gap-1.5 sm:gap-2">
+				<button
+					type="button"
+					onclick={() => (paletteOpen = true)}
+					title="Quick Jump (Ctrl+K)"
+					aria-label="Open Quick Jump Command Palette"
+					class="hidden sm:inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+				>
+					<span>Jump</span>
+					<kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-1 font-mono text-[10px]">
+						Ctrl+K
+					</kbd>
+				</button>
+
 				{#if showPermanentRail}
 					<button
 						type="button"
@@ -325,4 +347,14 @@
 			</div>
 		</div>
 	</footer>
+
+	<CommandPalette
+		open={paletteOpen}
+		onClose={() => (paletteOpen = false)}
+		substacks={data.rail.substacks}
+		stacks={data.rail.rankedStacks}
+		builders={data.rail.publicLabs}
+	/>
+
+	<ToastHost />
 </div>

@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             loadsImagesAutomatically = true
             allowFileAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            userAgentString = "$userAgentString StacksAndroid/0.2.0"
+            userAgentString = "$userAgentString StacksAndroid/0.3.0"
         }
 
         webView.setDownloadListener { url, _, _, _, _ ->
@@ -208,6 +208,10 @@ class MainActivity : AppCompatActivity() {
                     webView.loadUrl("$base/")
                     true
                 }
+                R.id.nav_alternatives -> {
+                    webView.loadUrl("$base/alternatives")
+                    true
+                }
                 R.id.nav_people -> {
                     webView.loadUrl("$base/people")
                     true
@@ -220,12 +224,14 @@ class MainActivity : AppCompatActivity() {
                     webView.loadUrl("$base/submit")
                     true
                 }
-                R.id.nav_server -> {
-                    showServerDialog()
-                    false
-                }
                 else -> false
             }
+        }
+
+        // Long-press the My Stack tab anytime to open the Tailscale/LAN/Custom server switcher
+        bottomNav.findViewById<View>(R.id.nav_mystack)?.setOnLongClickListener {
+            showServerDialog()
+            true
         }
     }
 

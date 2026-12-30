@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toast } from '$lib/toast.svelte';
+
 	interface InstallMode {
 		key: 'easy' | 'recommended' | 'secure' | 'manual';
 		label: string;
@@ -64,6 +66,7 @@
 		try {
 			await navigator.clipboard.writeText(activeMode.content);
 			copied = true;
+			toast.show(`Copied ${activeMode.label} install snippet`);
 			setTimeout(() => {
 				copied = false;
 			}, 1800);

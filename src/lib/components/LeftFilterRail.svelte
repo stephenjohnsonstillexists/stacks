@@ -1,8 +1,13 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import { HARDWARE_PROFILES, OS_PLATFORMS } from '$lib/platforms';
+	import { toast } from '$lib/toast.svelte';
+
+	const DEVICE_STORAGE_KEY = 'stacks:my-device:v1';
 
 	interface SubstackItem {
 		id: string;
@@ -21,6 +26,36 @@
 	let activePlatform = $derived(page.url.searchParams.get('platform')?.toLowerCase() ?? '');
 	let activeHardware = $derived(page.url.searchParams.get('hw')?.toLowerCase() ?? '');
 	let activeSubstack = $derived(page.url.searchParams.get('substack') ?? '');
+
+	let savedDevice = $state<{ platform: string; hw: string } | null>(null);
+
+	onMount(() => {
+		if (!browser) return;
+		try {
+			const raw = localStorage.getItem(DEVICE_STORAGE_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw) as { platform?: string; hw?: string };
+				if (parsed.platform || parsed.hw) {
+					savedDevice = { platform: parsed.platform ?? '', hw: parsed.hw ?? '' };
+				}
+			}
+		} catch {
+			// ignore storage errors
+		}
+	});
+
+	function saveCurrentAsMyDevice() {
+		if (!browser || (!activePlatform && !activeHardware)) return;
+		const next = { platform: activePlatform, hw: activeHardware };
+		localStorage.setItem(DEVICE_STORAGE_KEY, JSON.stringify(next));
+		savedDevice = next;
+		toast.show('Saved as My Device filter');
+	}
+
+	function applyMyDevice() {
+		if (!savedDevice) return;
+		goto(buildFilterUrl({ platform: savedDevice.platform, hw: savedDevice.hw }));
+	}
 
 	function buildFilterUrl(overrides: {
 		platform?: string;
@@ -269,6 +304,27 @@
 							<option value={hw.id}>{hw.label}</option>
 						{/each}
 					</select>
+
+					<div class="mt-2 flex flex-wrap gap-1.5">
+						{#if activePlatform || activeHardware}
+							<button
+								type="button"
+								onclick={saveCurrentAsMyDevice}
+								class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer"
+							>
+								Save My Device
+							</button>
+						{/if}
+						{#if savedDevice}
+							<button
+								type="button"
+								onclick={applyMyDevice}
+								class="rounded-[var(--radius-sm)] border border-[var(--accent)]/50 bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+							>
+								Use My Device
+							</button>
+						{/if}
+					</div>
 				</section>
 
 				<!-- 3. Categories List -->
