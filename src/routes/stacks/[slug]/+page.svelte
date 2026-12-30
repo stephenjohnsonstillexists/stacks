@@ -19,46 +19,53 @@
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 	<div class="space-y-6 lg:col-span-2">
 		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<div class="flex flex-wrap items-center gap-2">
-				<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-					{data.stack.name}
-				</h1>
-				<span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium uppercase text-indigo-300">
-					{data.stack.tier} Stack
-				</span>
-				{#if data.substack}
-					<a
-						href="/?substack={data.substack.slug}"
-						class="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-					>
-						{data.substack.name}
-					</a>
-				{/if}
-			</div>
+			<div class="flex items-start gap-5">
+				<div class="min-w-0 flex-1">
+					<div class="flex flex-wrap items-center gap-2">
+						<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+							{data.stack.name}
+						</h1>
+						<span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium uppercase text-indigo-300">
+							{data.stack.tier} Stack
+						</span>
+						{#if data.substack}
+							<a
+								href="/?substack={data.substack.slug}"
+								class="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+							>
+								{data.substack.name}
+							</a>
+						{/if}
+					</div>
 
-			<p class="mt-2 text-sm text-[var(--text-secondary)]">{data.stack.purpose}</p>
-			<p class="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
-				{data.stack.description}
-			</p>
+					<p class="mt-2 text-sm text-[var(--text-secondary)]">{data.stack.purpose}</p>
+					<p class="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
+						{data.stack.description}
+					</p>
 
-			<div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
-				<SignalBar
-					targetType="stack"
-					targetId={data.stack.id}
-					initialCounts={{
-						recommendCount: data.stack.recommendCount,
-						visibilityCount: data.stack.visibilityCount,
-						loveCount: data.stack.loveCount
-					}}
-					initialActive={data.activeSignals}
-					isSignedIn={Boolean(data.user)}
-				/>
-				<AddToStackButton
-					targetType="stack"
-					targetId={data.stack.id}
-					initialStatus={data.myStackStatus}
-					isSignedIn={Boolean(data.user)}
-				/>
+					<div class="mt-5 flex flex-wrap items-center justify-end gap-4 border-t border-[var(--border-subtle)] pt-4">
+						<AddToStackButton
+							targetType="stack"
+							targetId={data.stack.id}
+							initialStatus={data.myStackStatus}
+							isSignedIn={Boolean(data.user)}
+						/>
+					</div>
+				</div>
+
+				<div class="shrink-0 border-l border-[var(--border-subtle)] pl-4">
+					<SignalBar
+						targetType="stack"
+						targetId={data.stack.id}
+						initialCounts={{
+							recommendCount: data.stack.recommendCount,
+							visibilityCount: data.stack.visibilityCount,
+							loveCount: data.stack.loveCount
+						}}
+						initialActive={data.activeSignals}
+						isSignedIn={Boolean(data.user)}
+					/>
+				</div>
 			</div>
 		</section>
 

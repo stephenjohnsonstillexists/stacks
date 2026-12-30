@@ -21,91 +21,98 @@
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 	<div class="space-y-6 lg:col-span-2">
 		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<div class="flex flex-wrap items-start justify-between gap-4">
-				<div>
-					<div class="flex flex-wrap items-center gap-2">
-						<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-							{data.project.name}
-						</h1>
-						<span
-							class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide {data.project.feedSource === 'ai'
-								? 'bg-indigo-500/15 text-indigo-300'
-								: 'bg-emerald-500/15 text-emerald-300'}"
-						>
-							{data.project.feedSource === 'ai' ? 'AI Feed' : 'People Feed'}
-						</span>
-						{#if data.project.license}
-							<span class="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
-								{data.project.license}
-							</span>
-						{/if}
+			<div class="flex items-start gap-5">
+				<div class="min-w-0 flex-1">
+					<div class="flex flex-wrap items-start justify-between gap-4">
+						<div>
+							<div class="flex flex-wrap items-center gap-2">
+								<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+									{data.project.name}
+								</h1>
+								<span
+									class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide {data.project.feedSource === 'ai'
+										? 'bg-indigo-500/15 text-indigo-300'
+										: 'bg-emerald-500/15 text-emerald-300'}"
+								>
+									{data.project.feedSource === 'ai' ? 'AI Feed' : 'People Feed'}
+								</span>
+								{#if data.project.license}
+									<span class="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
+										{data.project.license}
+									</span>
+								{/if}
+							</div>
+							<p class="mt-2 text-sm text-[var(--text-secondary)]">{data.project.tagline}</p>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2">
+							<a
+								href={data.project.sourceUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:opacity-90"
+							>
+								Original Source -&gt;
+							</a>
+							{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
+								<a
+									href={data.project.homepageUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+								>
+									Website
+								</a>
+							{/if}
+						</div>
 					</div>
-					<p class="mt-2 text-sm text-[var(--text-secondary)]">{data.project.tagline}</p>
+
+					<div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+						<span>
+							Created by
+							<a
+								href={data.project.creatorUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-[var(--text-secondary)] underline decoration-[var(--border-strong)] hover:text-[var(--text-primary)]"
+							>
+								{data.project.creatorName}
+							</a>
+						</span>
+						{#each data.project.tags as tag}
+							<span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+								#{tag}
+							</span>
+						{/each}
+					</div>
+
+					<p class="mt-4 text-sm leading-relaxed text-[var(--text-primary)]">
+						{data.project.description}
+					</p>
+
+					<div class="mt-5 flex flex-wrap items-center justify-end gap-4 border-t border-[var(--border-subtle)] pt-4">
+						<AddToStackButton
+							targetType="project"
+							targetId={data.project.id}
+							initialStatus={data.myStackStatus}
+							isSignedIn={Boolean(data.user)}
+						/>
+					</div>
 				</div>
 
-				<div class="flex flex-wrap items-center gap-2">
-					<a
-						href={data.project.sourceUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
-					>
-						Original Source -&gt;
-					</a>
-					{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
-						<a
-							href={data.project.homepageUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-						>
-							Website
-						</a>
-					{/if}
+				<div class="shrink-0 border-l border-[var(--border-subtle)] pl-4">
+					<SignalBar
+						targetType="project"
+						targetId={data.project.id}
+						initialCounts={{
+							recommendCount: data.project.recommendCount,
+							visibilityCount: data.project.visibilityCount,
+							loveCount: data.project.loveCount
+						}}
+						initialActive={data.activeSignals}
+						isSignedIn={Boolean(data.user)}
+					/>
 				</div>
-			</div>
-
-			<div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-				<span>
-					Created by
-					<a
-						href={data.project.creatorUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-[var(--text-secondary)] underline decoration-[var(--border-strong)] hover:text-[var(--text-primary)]"
-					>
-						{data.project.creatorName}
-					</a>
-				</span>
-				{#each data.project.tags as tag}
-					<span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
-						#{tag}
-					</span>
-				{/each}
-			</div>
-
-			<p class="mt-4 text-sm leading-relaxed text-[var(--text-primary)]">
-				{data.project.description}
-			</p>
-
-			<div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
-				<SignalBar
-					targetType="project"
-					targetId={data.project.id}
-					initialCounts={{
-						recommendCount: data.project.recommendCount,
-						visibilityCount: data.project.visibilityCount,
-						loveCount: data.project.loveCount
-					}}
-					initialActive={data.activeSignals}
-					isSignedIn={Boolean(data.user)}
-				/>
-				<AddToStackButton
-					targetType="project"
-					targetId={data.project.id}
-					initialStatus={data.myStackStatus}
-					isSignedIn={Boolean(data.user)}
-				/>
 			</div>
 		</section>
 
