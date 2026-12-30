@@ -26,6 +26,7 @@ async function seed() {
 			username: 'oslo',
 			email: 'hello@stacksapp.dev',
 			emailVerified: true,
+			image: '/avatars/oslo.jpg',
 			bio: 'Building Stacks. Self-hosted homelab, Omarchy Linux, local AI agents, and custom control planes.',
 			hardwareProfile: JSON.stringify({
 				os: 'Omarchy (Arch Linux)',
@@ -42,6 +43,7 @@ async function seed() {
 			username: 'mira',
 			email: 'mira@stacksapp.dev',
 			emailVerified: true,
+			image: '/avatars/mira.jpg',
 			bio: 'Local inference tinkerer & Wayland purist. Running quantized LLMs across a 3-node home cluster.',
 			hardwareProfile: JSON.stringify({
 				os: 'CachyOS',
@@ -58,6 +60,7 @@ async function seed() {
 			username: 'kade',
 			email: 'kade@stacksapp.dev',
 			emailVerified: true,
+			image: '/avatars/kade.jpg',
 			bio: 'Self-hosting everything since 2019. Zero-bloat Docker stacks, WireGuard meshes, and automated media.',
 			hardwareProfile: JSON.stringify({
 				os: 'Debian 12',
@@ -74,6 +77,7 @@ async function seed() {
 			username: 'vex',
 			email: 'vex@stacksapp.dev',
 			emailVerified: true,
+			image: '/avatars/vex.jpg',
 			bio: 'Security researcher, reverse engineering nerd, and allergic to Electron apps.',
 			hardwareProfile: JSON.stringify({
 				os: 'Arch Linux',
@@ -94,7 +98,10 @@ async function seed() {
 				createdAt: hoursAgo(72),
 				updatedAt: now
 			})
-			.onConflictDoNothing();
+			.onConflictDoUpdate({
+				target: user.id,
+				set: { image: u.image }
+			});
 	}
 
 	const seedSubstacks = [

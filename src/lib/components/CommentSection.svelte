@@ -114,10 +114,10 @@
 			<div class="flex items-start gap-2.5 py-2.5">
 				{#if comment.author.username}
 					<a href="/u/{comment.author.username}" aria-label={comment.author.name}>
-						<AvatarBadge name={comment.author.name} size="sm" />
+						<AvatarBadge name={comment.author.name} image={comment.author.image} size="sm" />
 					</a>
 				{:else}
-					<AvatarBadge name={comment.author.name} size="sm" />
+					<AvatarBadge name={comment.author.name} image={comment.author.image} size="sm" />
 				{/if}
 
 				<div class="min-w-0 flex-1">

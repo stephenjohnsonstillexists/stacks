@@ -39,6 +39,7 @@ export interface UserStackProfile {
 		id: string;
 		name: string;
 		username: string | null;
+		image: string | null;
 		bio: string | null;
 		hardwareProfile: string | null;
 		stackVisibility: StackVisibility;
@@ -98,6 +99,7 @@ export async function getProfileByUsername(
 			id: user.id,
 			name: user.name,
 			username: user.username,
+			image: user.image,
 			bio: user.bio,
 			hardwareProfile: user.hardwareProfile,
 			stackVisibility: user.stackVisibility
@@ -130,6 +132,7 @@ export async function listPublicProfiles(
 			id: user.id,
 			name: user.name,
 			username: user.username,
+			image: user.image,
 			bio: user.bio,
 			hardwareProfile: user.hardwareProfile,
 			entryCount: sql<number>`count(${userStackEntries.id})`

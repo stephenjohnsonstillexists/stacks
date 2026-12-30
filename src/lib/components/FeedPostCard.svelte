@@ -288,7 +288,7 @@
 						{:else if loadedComments && loadedComments.length > 0}
 							{#each loadedComments as c}
 								<div class="flex items-start gap-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] px-2.5 py-1.5 text-xs">
-									<AvatarBadge name={c.author.name} size="xs" />
+									<AvatarBadge name={c.author.name} image={c.author.image} size="xs" />
 									<div class="min-w-0 flex-1">
 										<span class="font-semibold text-[var(--text-primary)]">
 											{c.author.name}

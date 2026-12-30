@@ -26,7 +26,8 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		.select({
 			id: user.id,
 			name: user.name,
-			username: user.username
+			username: user.username,
+			image: user.image
 		})
 		.from(user)
 		.where(eq(user.stackVisibility, 'public'))

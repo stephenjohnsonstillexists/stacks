@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
+	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -29,28 +30,31 @@
 
 <section class="mb-8 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
 	<div class="flex flex-wrap items-start justify-between gap-4">
-		<div>
-			<div class="flex flex-wrap items-center gap-2.5">
-				<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-					{data.profile.user.name}&apos;s Stack
-				</h1>
-				{#if data.profile.user.username}
-					<span class="font-mono text-xs text-[var(--text-muted)]">
-						@{data.profile.user.username}
-					</span>
-				{/if}
-				{#if data.isOwner}
-					<span class="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] uppercase text-[var(--text-secondary)]">
-						{data.profile.user.stackVisibility}
-					</span>
+		<div class="flex items-start gap-3.5">
+			<AvatarBadge name={data.profile.user.name} image={data.profile.user.image} size="lg" />
+			<div>
+				<div class="flex flex-wrap items-center gap-2.5">
+					<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+						{data.profile.user.name}&apos;s Stack
+					</h1>
+					{#if data.profile.user.username}
+						<span class="font-mono text-xs text-[var(--text-muted)]">
+							@{data.profile.user.username}
+						</span>
+					{/if}
+					{#if data.isOwner}
+						<span class="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] uppercase text-[var(--text-secondary)]">
+							{data.profile.user.stackVisibility}
+						</span>
+					{/if}
+				</div>
+
+				{#if data.profile.user.bio}
+					<p class="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
+						{data.profile.user.bio}
+					</p>
 				{/if}
 			</div>
-
-			{#if data.profile.user.bio}
-				<p class="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-					{data.profile.user.bio}
-				</p>
-			{/if}
 		</div>
 
 		{#if data.isOwner}

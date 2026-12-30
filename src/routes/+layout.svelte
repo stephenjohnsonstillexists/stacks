@@ -175,7 +175,7 @@
 									href={lab.username ? `/u/${lab.username}` : '/people'}
 									class="flex items-center gap-2 rounded-[var(--radius-sm)] px-1.5 py-1 -mx-1.5 transition-colors hover:bg-[var(--bg-surface)]"
 								>
-									<AvatarBadge name={lab.name} size="xs" />
+									<AvatarBadge name={lab.name} image={lab.image} size="xs" />
 									<span class="truncate text-xs font-medium text-[var(--text-primary)]">{lab.name}</span>
 									{#if lab.username}
 										<span class="font-mono text-[10px] text-[var(--text-muted)]">@{lab.username}</span>

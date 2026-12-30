@@ -17,6 +17,7 @@ export interface CommentView {
 		id: string;
 		name: string;
 		username: string | null;
+		image: string | null;
 	};
 }
 
@@ -35,7 +36,8 @@ export async function listComments(
 			createdAt: comments.createdAt,
 			authorId: user.id,
 			authorName: user.name,
-			authorUsername: user.username
+			authorUsername: user.username,
+			authorImage: user.image
 		})
 		.from(comments)
 		.innerJoin(user, eq(comments.authorId, user.id))
@@ -58,7 +60,8 @@ export async function listComments(
 		author: {
 			id: r.authorId,
 			name: r.authorName,
-			username: r.authorUsername
+			username: r.authorUsername,
+			image: r.authorImage
 		}
 	}));
 }
@@ -109,7 +112,7 @@ export async function createComment(
 	}
 
 	const [author] = await database
-		.select({ id: user.id, name: user.name, username: user.username })
+		.select({ id: user.id, name: user.name, username: user.username, image: user.image })
 		.from(user)
 		.where(eq(user.id, authorId))
 		.limit(1);
@@ -121,6 +124,6 @@ export async function createComment(
 		parentId,
 		body: trimmed,
 		createdAt: now,
-		author: author ?? { id: authorId, name: 'Builder', username: null }
+		author: author ?? { id: authorId, name: 'Builder', username: null, image: null }
 	};
 }

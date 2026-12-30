@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -49,14 +50,19 @@
 				class="block rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
 			>
 				<div class="flex items-center justify-between gap-2">
-					<h2 class="text-base font-semibold text-[var(--text-primary)]">{person.name}</h2>
-					<span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-mono text-[var(--text-secondary)]">
-						{person.entryCount} item{person.entryCount === 1 ? '' : 's'}
+					<div class="flex items-center gap-2.5 min-w-0">
+						<AvatarBadge name={person.name} image={person.image} size="md" />
+						<div class="min-w-0">
+							<h2 class="truncate text-sm font-semibold text-[var(--text-primary)]">{person.name}</h2>
+							{#if person.username}
+								<p class="truncate font-mono text-[11px] text-[var(--text-muted)]">@{person.username}</p>
+							{/if}
+						</div>
+					</div>
+					<span class="shrink-0 rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-mono text-[var(--text-secondary)]">
+						{person.entryCount}
 					</span>
 				</div>
-				{#if person.username}
-					<p class="mt-0.5 font-mono text-xs text-[var(--text-muted)]">@{person.username}</p>
-				{/if}
 				{#if person.bio}
 					<p class="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">{person.bio}</p>
 				{/if}
