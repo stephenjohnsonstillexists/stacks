@@ -41,13 +41,6 @@
 		return str ? `/?${str}` : '/';
 	}
 
-	function surpriseMe() {
-		const pool = visibleProjects.length > 0 ? visibleProjects : data.projects;
-		if (pool.length === 0) return;
-		const pick = pool[Math.floor(Math.random() * pool.length)];
-		goto(`/projects/${pick.slug}`);
-	}
-
 	function timeAgo(value: Date | string): string {
 		const date = typeof value === 'string' ? new Date(value) : value;
 		const diffMins = Math.max(1, Math.floor((Date.now() - date.getTime()) / 60000));
@@ -73,50 +66,6 @@
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
-
-<!-- Hero Social Pulse Banner -->
-<section
-	class="relative mb-6 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
->
-	<div
-		aria-hidden="true"
-		class="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full blur-3xl"
-		style="background: var(--accent-soft);"
-	></div>
-
-	<div class="relative flex flex-wrap items-center justify-between gap-4">
-		<div class="max-w-xl">
-			<div class="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
-				<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-				<span>
-					{data.stats.projects} tools &middot; {data.stats.builders} public stacks &middot; {data.stats.takes} live takes
-				</span>
-			</div>
-			<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-				Where builders drop the coolest new tools &amp; real setups
-			</h1>
-			<p class="mt-1.5 text-sm text-[var(--text-secondary)]">
-				Free speech, direct credit to creators, auditable installs, and zero algorithmic outrage.
-			</p>
-		</div>
-
-		<div class="flex flex-wrap items-center gap-2.5">
-			<button
-				type="button"
-				onclick={surpriseMe}
-				class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
-			>
-				Surprise Me
-			</button>
-			<a
-				href="/submit"
-				class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:opacity-90"
-			>
-				+ Drop a Find
-			</a>
-		</div>
-	</div>
-</section>
 
 <!-- Active category filter chip (only shown when filtering by a category) -->
 {#if activeSubstackName}
