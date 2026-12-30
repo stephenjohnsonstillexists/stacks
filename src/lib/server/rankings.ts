@@ -62,10 +62,17 @@ export async function getRankedStacks(
 	const scored = rows.map((s) => {
 		const ageHours = Math.max(1, (now.getTime() - s.createdAt.getTime()) / (60 * 60 * 1000));
 		const popularScore =
-			s.usedInLabsCount * 10 + s.recommendCount * 3 + s.loveCount * 3 + s.visibilityCount * 2;
+			s.usedInLabsCount * 10 +
+			s.downloadsCount * 0.35 +
+			s.recommendCount * 3 +
+			s.loveCount * 3 +
+			s.visibilityCount * 2;
 		const trendingScore =
-			(s.visibilityCount * 4 + s.loveCount * 3 + s.recommendCount * 2 + s.downloadsCount * 0.2) /
-			Math.pow(ageHours + 6, 0.35);
+			(s.visibilityCount * 4 +
+				s.loveCount * 3 +
+				s.recommendCount * 2 +
+				s.downloadsCount * 0.5) /
+			Math.pow(ageHours + 12, 0.45);
 
 		return {
 			...s,

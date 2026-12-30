@@ -112,9 +112,22 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			if (sort === 'loved') return b.loveCount - a.loveCount;
 			if (sort === 'recommended') return b.recommendCount - a.recommendCount;
 			if (sort === 'newest') return b.createdAt.getTime() - a.createdAt.getTime();
-			// Default "rising": combines Visibility boosts + Loves + Recommends
-			const scoreA = a.visibilityCount * 2 + a.loveCount + a.recommendCount;
-			const scoreB = b.visibilityCount * 2 + b.loveCount + b.recommendCount;
+			// Default "rising": gradual time decay + 3 signals + stronger downloads weight
+			const nowMs = Date.now();
+			const ageHoursA = Math.max(1, (nowMs - a.createdAt.getTime()) / (60 * 60 * 1000));
+			const ageHoursB = Math.max(1, (nowMs - b.createdAt.getTime()) / (60 * 60 * 1000));
+			const scoreA =
+				(a.visibilityCount * 3 +
+					a.loveCount * 2 +
+					a.recommendCount * 2 +
+					a.downloadsCount * 0.08) /
+				Math.pow(ageHoursA + 12, 0.45);
+			const scoreB =
+				(b.visibilityCount * 3 +
+					b.loveCount * 2 +
+					b.recommendCount * 2 +
+					b.downloadsCount * 0.08) /
+				Math.pow(ageHoursB + 12, 0.45);
 			return scoreB - scoreA;
 		});
 
