@@ -199,6 +199,7 @@
 				Stacks is open-source, self-hostable, and free forever. Direct credit to every creator.
 			</p>
 			<div class="flex items-center gap-4">
+				<a href="/mod-log" class="hover:text-[var(--text-primary)]">Mod Log</a>
 				<a
 					href="https://github.com/stephenjohnsonstillexists/stacks"
 					target="_blank"

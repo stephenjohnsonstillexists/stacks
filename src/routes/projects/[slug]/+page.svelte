@@ -4,6 +4,7 @@
 	import CommentSection from '$lib/components/CommentSection.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
+	import ReportButton from '$lib/components/ReportButton.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
@@ -273,16 +274,24 @@
 			/>
 		</div>
 
-		{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
-			<a
-				href={data.project.homepageUrl}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-			>
-				Website -&gt;
-			</a>
-		{/if}
+		<div class="flex items-center gap-3">
+			{#if data.project.homepageUrl && data.project.homepageUrl !== data.project.sourceUrl}
+				<a
+					href={data.project.homepageUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+				>
+					Website -&gt;
+				</a>
+			{/if}
+			<ReportButton
+				targetType="project"
+				targetId={data.project.id}
+				targetLabel={data.project.name}
+				isSignedIn={Boolean(data.user)}
+			/>
+		</div>
 	</div>
 
 	<!-- Unified Reply Composer & Compact Comments Thread -->

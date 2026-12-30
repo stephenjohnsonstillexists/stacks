@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { createComment, listComments } from '$lib/server/comments';
+import { checkRateLimit } from '$lib/server/rate-limit';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -21,6 +22,14 @@ export const GET: RequestHandler = async ({ url }) => {
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		return json({ error: 'Sign in to post a comment.' }, { status: 401 });
+	}
+
+	const rl = checkRateLimit(`comment:${locals.user.id}`, 20, 5 * 60 * 1000);
+	if (!rl.allowed) {
+		return json(
+			{ error: `Slow down a bit. Try again in ${rl.retryAfterSeconds}s.` },
+			{ status: 429 }
+		);
 	}
 
 	let body: unknown;

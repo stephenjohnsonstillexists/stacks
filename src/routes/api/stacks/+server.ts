@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { stackItems, stacks } from '$lib/server/db/schema';
+import { checkRateLimit } from '$lib/server/rate-limit';
 import type { RequestHandler } from './$types';
 
 function slugify(input: string): string {
@@ -16,6 +17,14 @@ function slugify(input: string): string {
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		return json({ error: 'Sign in to create or fork a Stack.' }, { status: 401 });
+	}
+
+	const rl = checkRateLimit(`create_stack:${locals.user.id}`, 8, 15 * 60 * 1000);
+	if (!rl.allowed) {
+		return json(
+			{ error: `Rate limit reached. Try again in ${rl.retryAfterSeconds}s.` },
+			{ status: 429 }
+		);
 	}
 
 	let body: {

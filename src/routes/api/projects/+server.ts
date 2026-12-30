@@ -3,6 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { db } from '$lib/server/db';
 import { projects, substacks, user } from '$lib/server/db/schema';
+import { checkRateLimit } from '$lib/server/rate-limit';
 import type { RequestHandler } from './$types';
 
 function slugify(input: string): string {
@@ -27,6 +28,14 @@ function isValidHttpUrl(value: unknown): value is string {
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {
 		return json({ error: 'Sign in to submit a project to the People Feed.' }, { status: 401 });
+	}
+
+	const rl = checkRateLimit(`submit_project:${locals.user.id}`, 10, 15 * 60 * 1000);
+	if (!rl.allowed) {
+		return json(
+			{ error: `Submission rate limit reached. Try again in ${rl.retryAfterSeconds}s.` },
+			{ status: 429 }
+		);
 	}
 
 	let body: unknown;

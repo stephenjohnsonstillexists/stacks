@@ -3,6 +3,7 @@
 	import CommentSection from '$lib/components/CommentSection.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
 	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
+	import ReportButton from '$lib/components/ReportButton.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
@@ -171,6 +172,13 @@
 				compact
 			/>
 		</div>
+
+		<ReportButton
+			targetType="stack"
+			targetId={data.stack.id}
+			targetLabel={data.stack.name}
+			isSignedIn={Boolean(data.user)}
+		/>
 	</div>
 
 	<!-- Unified Comments -->
