@@ -7,14 +7,13 @@ import {
 } from './presets';
 
 describe('Stacks theme engine', () => {
-	it('provides diverse dark, bold, and light presets with complete tokens', () => {
-		expect(THEME_PRESETS.length).toBeGreaterThanOrEqual(24);
-		expect(THEME_PRESETS.filter((p) => p.category === 'dark').length).toBeGreaterThanOrEqual(9);
-		expect(THEME_PRESETS.filter((p) => p.category === 'bold').length).toBeGreaterThanOrEqual(7);
-		expect(THEME_PRESETS.filter((p) => p.category === 'light').length).toBeGreaterThanOrEqual(8);
+	it('provides 10 diverse dark, bold, and light presets with complete tokens', () => {
+		expect(THEME_PRESETS.length).toBe(10);
+		expect(THEME_PRESETS.filter((p) => p.category === 'dark').length).toBe(5);
+		expect(THEME_PRESETS.filter((p) => p.category === 'bold').length).toBe(2);
+		expect(THEME_PRESETS.filter((p) => p.category === 'light').length).toBe(3);
 		expect(THEME_PRESETS.some((p) => p.id === 'matrix-crt')).toBe(true);
-		expect(THEME_PRESETS.some((p) => p.id === 'synthwave-84')).toBe(true);
-		expect(THEME_PRESETS.some((p) => p.id === 'matcha-cream')).toBe(true);
+		expect(THEME_PRESETS.some((p) => p.id === 'warm-ivory')).toBe(true);
 	});
 
 	it('parses valid shareable Look JSON and falls back cleanly on bad fields', () => {

@@ -107,18 +107,18 @@
 	</header>
 
 	{#if themeState.studioOpen}
-		<div class="fixed inset-0 z-40 flex justify-end bg-black/60 backdrop-blur-xs">
+		<div class="fixed inset-0 z-40 flex items-start justify-end p-4 pt-16 bg-black/45 backdrop-blur-xs">
 			<button
 				type="button"
-				aria-label="Close Theme Studio backdrop"
+				aria-label="Close Theme Menu backdrop"
 				onclick={() => (themeState.studioOpen = false)}
-				class="flex-1 cursor-default"
+				class="fixed inset-0 cursor-default"
 			></button>
 			<div
 				role="dialog"
 				aria-modal="true"
-				aria-label="Theme Studio"
-				class="h-full w-full max-w-lg overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+				aria-label="Theme Menu"
+				class="relative z-10 w-full max-w-xs overflow-y-auto max-h-[85vh] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl"
 			>
 				<ThemeStudio onClose={() => (themeState.studioOpen = false)} />
 			</div>

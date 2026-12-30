@@ -26,14 +26,14 @@
 
 	const densities: { value: DensityMode; label: string }[] = [
 		{ value: 'compact', label: 'Compact' },
-		{ value: 'comfortable', label: 'Comfortable' },
+		{ value: 'comfortable', label: 'Normal' },
 		{ value: 'spacious', label: 'Spacious' }
 	];
 
 	const radii: { value: RadiusMode; label: string }[] = [
 		{ value: 'sharp', label: 'Sharp' },
 		{ value: 'crisp', label: 'Crisp' },
-		{ value: 'rounded', label: 'Rounded' },
+		{ value: 'rounded', label: 'Round' },
 		{ value: 'soft', label: 'Soft' }
 	];
 
@@ -41,7 +41,7 @@
 		{ value: 'inter', label: 'Inter' },
 		{ value: 'jakarta', label: 'Jakarta' },
 		{ value: 'grotesk', label: 'Grotesk' },
-		{ value: 'mono', label: 'JetBrains Mono' }
+		{ value: 'mono', label: 'Mono' }
 	];
 
 	async function copyLookJson() {
@@ -60,162 +60,106 @@
 		importStatus = '';
 		const ok = themeState.importJson(importText);
 		if (ok) {
-			importStatus = 'Look imported and applied.';
+			importStatus = 'Look imported.';
 			importText = '';
 		} else {
-			importStatus = 'Invalid Look JSON. Check formatting and try again.';
+			importStatus = 'Invalid Look JSON.';
 		}
 	}
 </script>
 
-<div class="space-y-6">
+<div class="space-y-4">
 	{#if !embedded}
-		<div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
-			<div>
-				<h2 class="text-base font-semibold text-[var(--text-primary)]">Theme Studio</h2>
-				<p class="mt-0.5 text-xs text-[var(--text-secondary)]">
-					Customize presets, accent, density, radius, font, or share full Looks.
-				</p>
-			</div>
-			<div class="flex items-center gap-2">
-				<a
-					href="/themes"
-					onclick={() => onClose?.()}
-					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+		<div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+			<h2 class="text-sm font-semibold text-[var(--text-primary)]">Theme</h2>
+			<div class="flex items-center gap-2 text-xs">
+				<button
+					type="button"
+					onclick={() => themeState.reset()}
+					class="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
 				>
-					Full Page
-				</a>
+					Reset
+				</button>
 				{#if onClose}
 					<button
 						type="button"
 						onclick={onClose}
-						aria-label="Close Theme Studio"
-						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+						aria-label="Close Theme Menu"
+						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
 					>
-						Close
+						Done
 					</button>
 				{/if}
 			</div>
 		</div>
 	{/if}
 
-	<!-- Official Theme Presets -->
-	<section>
-		<div class="mb-3 flex items-center justify-between">
-			<h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Classic Dark ({THEME_PRESETS.filter((p) => p.category === 'dark').length})
-			</h3>
-			<button
-				type="button"
-				onclick={() => themeState.reset()}
-				class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+	<!-- Compact Theme Preset Dropdown -->
+	<section class="space-y-1.5">
+		<div class="flex items-center justify-between">
+			<label
+				for="theme-preset-select"
+				class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
 			>
-				Reset Default
-			</button>
+				Preset
+			</label>
+			<div class="flex items-center gap-1" aria-hidden="true">
+				<span class="h-3 w-3 rounded-full border border-white/15" style="background-color: {activePreset.tokens.bgBase}"></span>
+				<span class="h-3 w-3 rounded-full border border-white/15" style="background-color: {activePreset.tokens.bgSurface}"></span>
+				<span class="h-3 w-3 rounded-full border border-white/15" style="background-color: {activePreset.tokens.textPrimary}"></span>
+				<span class="h-3 w-3 rounded-full border border-white/15" style="background-color: {currentAccent}"></span>
+			</div>
 		</div>
 
-		<div class="grid grid-cols-1 gap-2.5 {embedded ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}">
-			{#each THEME_PRESETS.filter((p) => p.category === 'dark') as preset}
-				<button
-					type="button"
-					onclick={() => themeState.update({ presetId: preset.id, accentOverride: null })}
-					class="flex flex-col gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors cursor-pointer {themeState.look.presetId === preset.id
-						? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-						: 'border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-strong)]'}"
-				>
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-sm font-medium text-[var(--text-primary)]">{preset.name}</span>
-						<div class="flex items-center gap-1">
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.bgBase}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.bgSurface}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.textPrimary}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.accent}"></span>
-						</div>
-					</div>
-					<p class="text-[11px] text-[var(--text-muted)]">{preset.tagline}</p>
-				</button>
-			{/each}
-		</div>
-
-		<h3 class="mt-5 mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-			Bold &amp; Expressive ({THEME_PRESETS.filter((p) => p.category === 'bold').length})
-		</h3>
-
-		<div class="grid grid-cols-1 gap-2.5 {embedded ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}">
-			{#each THEME_PRESETS.filter((p) => p.category === 'bold') as preset}
-				<button
-					type="button"
-					onclick={() => themeState.update({ presetId: preset.id, accentOverride: null })}
-					class="flex flex-col gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors cursor-pointer {themeState.look.presetId === preset.id
-						? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-						: 'border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-strong)]'}"
-				>
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-sm font-medium text-[var(--text-primary)]">{preset.name}</span>
-						<div class="flex items-center gap-1">
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.bgBase}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.bgSurface}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.textPrimary}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-white/15" style="background-color: {preset.tokens.accent}"></span>
-						</div>
-					</div>
-					<p class="text-[11px] text-[var(--text-muted)]">{preset.tagline}</p>
-				</button>
-			{/each}
-		</div>
-
-		<h3 class="mt-5 mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-			Light Themes ({THEME_PRESETS.filter((p) => p.category === 'light').length})
-		</h3>
-
-		<div class="grid grid-cols-1 gap-2.5 {embedded ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}">
-			{#each THEME_PRESETS.filter((p) => p.category === 'light') as preset}
-				<button
-					type="button"
-					onclick={() => themeState.update({ presetId: preset.id, accentOverride: null })}
-					class="flex flex-col gap-2 rounded-[var(--radius-md)] border p-3 text-left transition-colors cursor-pointer {themeState.look.presetId === preset.id
-						? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-						: 'border-[var(--border-subtle)] bg-[var(--bg-base)] hover:border-[var(--border-strong)]'}"
-				>
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-sm font-medium text-[var(--text-primary)]">{preset.name}</span>
-						<div class="flex items-center gap-1">
-							<span class="h-3.5 w-3.5 rounded-full border border-black/15" style="background-color: {preset.tokens.bgBase}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-black/15" style="background-color: {preset.tokens.bgSurface}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-black/15" style="background-color: {preset.tokens.textPrimary}"></span>
-							<span class="h-3.5 w-3.5 rounded-full border border-black/15" style="background-color: {preset.tokens.accent}"></span>
-						</div>
-					</div>
-					<p class="text-[11px] text-[var(--text-muted)]">{preset.tagline}</p>
-				</button>
-			{/each}
-		</div>
+		<select
+			id="theme-preset-select"
+			value={themeState.look.presetId}
+			onchange={(e) => themeState.update({ presetId: e.currentTarget.value, accentOverride: null })}
+			class="w-full rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-base)] px-2.5 py-1.5 text-sm font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+		>
+			<optgroup label="Dark">
+				{#each THEME_PRESETS.filter((p) => p.category === 'dark') as preset}
+					<option value={preset.id}>{preset.name}</option>
+				{/each}
+			</optgroup>
+			<optgroup label="Bold">
+				{#each THEME_PRESETS.filter((p) => p.category === 'bold') as preset}
+					<option value={preset.id}>{preset.name}</option>
+				{/each}
+			</optgroup>
+			<optgroup label="Light">
+				{#each THEME_PRESETS.filter((p) => p.category === 'light') as preset}
+					<option value={preset.id}>{preset.name}</option>
+				{/each}
+			</optgroup>
+		</select>
+		<p class="text-[11px] text-[var(--text-muted)]">{activePreset.tagline}</p>
 	</section>
 
-	<!-- Accent Override -->
-	<section class="border-t border-[var(--border-subtle)] pt-5">
-		<div class="mb-2.5 flex items-center justify-between">
-			<h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Accent Color
-			</h3>
+	<!-- Accent Swatches + Custom Color -->
+	<section class="space-y-2 border-t border-[var(--border-subtle)] pt-3.5">
+		<div class="flex items-center justify-between">
+			<span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				Accent
+			</span>
 			{#if themeState.look.accentOverride}
 				<button
 					type="button"
 					onclick={() => themeState.update({ accentOverride: null })}
 					class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
 				>
-					Use preset default
+					Default
 				</button>
 			{/if}
 		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<div class="flex flex-wrap items-center gap-1.5">
 			{#each ACCENT_SWATCHES as swatch}
 				<button
 					type="button"
-					aria-label="Set accent color {swatch}"
+					aria-label="Set accent {swatch}"
 					onclick={() => themeState.update({ accentOverride: swatch })}
-					class="h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer {currentAccent.toLowerCase() === swatch.toLowerCase()
+					class="h-6 w-6 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer {currentAccent.toLowerCase() === swatch.toLowerCase()
 						? 'border-[var(--text-primary)] scale-110'
 						: 'border-transparent'}"
 					style="background-color: {swatch}"
@@ -223,32 +167,51 @@
 			{/each}
 
 			<label
-				class="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 text-xs text-[var(--text-secondary)] cursor-pointer"
+				class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] cursor-pointer"
 			>
-				<span>Custom</span>
+				<span>Pick</span>
 				<input
 					type="color"
 					value={currentAccent}
 					oninput={(e) => themeState.update({ accentOverride: e.currentTarget.value })}
-					class="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
+					class="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
 				/>
 			</label>
 		</div>
 	</section>
 
-	<!-- Layout Density, Radius & Font -->
-	<section class="grid grid-cols-1 gap-4 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-3">
+	<!-- Font, Size/Density, Corners -->
+	<section class="space-y-3 border-t border-[var(--border-subtle)] pt-3.5">
 		<div>
-			<h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Density
-			</h3>
-			<div class="flex flex-wrap gap-1.5">
+			<span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				Font
+			</span>
+			<div class="grid grid-cols-4 gap-1">
+				{#each fonts as f}
+					<button
+						type="button"
+						onclick={() => themeState.update({ font: f.value })}
+						class="rounded-[var(--radius-sm)] border py-1 text-xs cursor-pointer {themeState.look.font === f.value
+							? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
+							: 'border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+					>
+						{f.label}
+					</button>
+				{/each}
+			</div>
+		</div>
+
+		<div>
+			<span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				Size / Density
+			</span>
+			<div class="grid grid-cols-3 gap-1">
 				{#each densities as d}
 					<button
 						type="button"
 						onclick={() => themeState.update({ density: d.value })}
-						class="rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs cursor-pointer {themeState.look.density === d.value
-							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+						class="rounded-[var(--radius-sm)] border py-1 text-xs cursor-pointer {themeState.look.density === d.value
+							? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
 							: 'border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 					>
 						{d.label}
@@ -258,16 +221,16 @@
 		</div>
 
 		<div>
-			<h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+			<span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
 				Corners
-			</h3>
-			<div class="flex flex-wrap gap-1.5">
+			</span>
+			<div class="grid grid-cols-4 gap-1">
 				{#each radii as r}
 					<button
 						type="button"
 						onclick={() => themeState.update({ radius: r.value })}
-						class="rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs cursor-pointer {themeState.look.radius === r.value
-							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+						class="rounded-[var(--radius-sm)] border py-1 text-xs cursor-pointer {themeState.look.radius === r.value
+							? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
 							: 'border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
 					>
 						{r.label}
@@ -275,90 +238,57 @@
 				{/each}
 			</div>
 		</div>
-
-		<div>
-			<h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Typography
-			</h3>
-			<div class="flex flex-wrap gap-1.5">
-				{#each fonts as f}
-					<button
-						type="button"
-						onclick={() => themeState.update({ font: f.value })}
-						class="rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs cursor-pointer {themeState.look.font === f.value
-							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-							: 'border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-					>
-						{f.label}
-					</button>
-				{/each}
-			</div>
-		</div>
 	</section>
 
 	<!-- Progressive Disclosure: Custom CSS & Shareable Looks -->
-	<section class="border-t border-[var(--border-subtle)] pt-5">
+	<section class="border-t border-[var(--border-subtle)] pt-3">
 		<button
 			type="button"
 			onclick={() => (showAdvanced = !showAdvanced)}
-			class="flex w-full items-center justify-between text-left text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+			class="flex w-full items-center justify-between text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
 		>
-			<span>Advanced: Custom CSS &amp; Shareable Looks</span>
-			<span class="font-mono text-[var(--text-muted)]">{showAdvanced ? '[-]' : '[+]'}</span>
+			<span>Custom CSS &amp; Share Look</span>
+			<span class="font-mono">{showAdvanced ? '[-]' : '[+]'}</span>
 		</button>
 
 		{#if showAdvanced}
-			<div class="mt-4 space-y-5">
-				<div>
-					<label for="custom-css-editor" class="block text-xs font-medium text-[var(--text-secondary)]">
-						Theme with Code (Live Custom CSS)
-					</label>
-					<textarea
-						id="custom-css-editor"
-						rows={4}
-						value={themeState.look.customCss}
-						oninput={(e) => themeState.update({ customCss: e.currentTarget.value })}
-						placeholder="/* Example: :root &#123; --accent: #00f0b5; &#125; */"
-						class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-					></textarea>
+			<div class="mt-3 space-y-3">
+				<textarea
+					rows={3}
+					value={themeState.look.customCss}
+					oninput={(e) => themeState.update({ customCss: e.currentTarget.value })}
+					placeholder="/* Custom CSS overrides */"
+					class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+				></textarea>
+
+				<div class="flex items-center justify-between gap-2">
+					<button
+						type="button"
+						onclick={copyLookJson}
+						class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+					>
+						{copiedLook ? 'Copied JSON' : 'Copy Look'}
+					</button>
+					{#if importStatus}
+						<span class="text-[11px] text-[var(--text-secondary)]">{importStatus}</span>
+					{/if}
 				</div>
 
-				<div class="space-y-2.5">
-					<div class="flex items-center justify-between">
-						<span class="text-xs font-medium text-[var(--text-secondary)]">
-							Export / Import Look JSON
-						</span>
-						<button
-							type="button"
-							onclick={copyLookJson}
-							class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
-						>
-							{copiedLook ? 'Copied Look JSON' : 'Copy My Look'}
-						</button>
-					</div>
-
-					<textarea
-						rows={3}
+				<div class="flex gap-1.5">
+					<input
+						type="text"
 						bind:value={importText}
-						placeholder="Paste someone else's Stacks Look JSON here..."
-						class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-					></textarea>
-
-					<div class="flex items-center justify-between gap-2">
-						{#if importStatus}
-							<p class="text-xs text-[var(--text-secondary)]" role="status">{importStatus}</p>
-						{:else}
-							<span></span>
-						{/if}
-						<button
-							type="button"
-							disabled={!importText.trim()}
-							onclick={handleImport}
-							class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
-						>
-							Import Look
-						</button>
-					</div>
+						placeholder="Paste Look JSON..."
+						class="min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+					/>
+					<button
+						type="button"
+						disabled={!importText.trim()}
+						onclick={handleImport}
+						class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+					>
+						Import
+					</button>
 				</div>
 			</div>
 		{/if}
