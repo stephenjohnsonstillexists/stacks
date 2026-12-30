@@ -13,6 +13,7 @@ import {
 import { seedExpansion } from './seed-expansion';
 import { seedLivingEcosystem } from './seed-ecosystem';
 import { seedSystemInventory } from './seed-system-inventory';
+import { seedWave3 } from './seed-wave3';
 
 const now = new Date();
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 60 * 60 * 1000);
@@ -1291,8 +1292,9 @@ async function seed() {
 	const inventoryCount = await seedSystemInventory(db);
 	const eco = await seedLivingEcosystem(db);
 	const exp = await seedExpansion(db);
+	const w3 = await seedWave3(db);
 	console.log(
-		`Seed complete (+${inventoryCount} system tools, +${exp.projects} expansion tools, +${exp.stacks} stacks, +${eco.alternativeEdges + exp.altEdges} alternative edges, +${eco.stackLinks + exp.stackItemLinks} stack links).`
+		`Seed complete (+${inventoryCount} system tools, +${exp.projects + w3.projects} expansion tools, +${exp.stacks + w3.stacks} stacks, +${eco.alternativeEdges + exp.altEdges + w3.altEdges} alternative edges, +${eco.stackLinks + exp.stackItemLinks + w3.stackLinks} stack links, +${w3.commentsInserted} new comments).`
 	);
 }
 
