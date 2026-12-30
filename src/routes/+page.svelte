@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
@@ -121,7 +122,14 @@
 					<div class="flex flex-wrap items-start justify-between gap-2">
 						<div>
 							<div class="flex flex-wrap items-center gap-2">
-								<h2 class="text-base font-semibold text-[var(--text-primary)]">{project.name}</h2>
+								<h2 class="text-base font-semibold">
+									<a
+										href="/projects/{project.slug}"
+										class="text-[var(--text-primary)] hover:text-[var(--accent)]"
+									>
+										{project.name}
+									</a>
+								</h2>
 								<span
 									class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide {project.feedSource === 'ai'
 										? 'bg-indigo-500/15 text-indigo-300'
@@ -174,7 +182,7 @@
 						</p>
 					{/if}
 
-					<div class="mt-4 border-t border-[var(--border-subtle)] pt-3">
+					<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
 						<SignalBar
 							targetType="project"
 							targetId={project.id}
@@ -186,6 +194,22 @@
 							initialActive={data.userSignals[`project:${project.id}`] ?? []}
 							isSignedIn={Boolean(data.user)}
 						/>
+
+						<div class="flex items-center gap-3 text-xs">
+							<a
+								href="/projects/{project.slug}"
+								class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+							>
+								{project.commentCount} comment{project.commentCount === 1 ? '' : 's'} &middot; Details
+							</a>
+							<AddToStackButton
+								targetType="project"
+								targetId={project.id}
+								initialStatus={data.userStackMap[`project:${project.id}`] ?? null}
+								isSignedIn={Boolean(data.user)}
+								compact
+							/>
+						</div>
 					</div>
 				</article>
 			{/each}
@@ -204,7 +228,14 @@
 				{#each data.stacks as stack}
 					<div class="border-b border-[var(--border-subtle)] pb-4 last:border-b-0 last:pb-0">
 						<div class="flex items-center justify-between gap-2">
-							<h3 class="text-sm font-semibold text-[var(--text-primary)]">{stack.name}</h3>
+							<h3 class="text-sm font-semibold">
+								<a
+									href="/stacks/{stack.slug}"
+									class="text-[var(--text-primary)] hover:text-[var(--accent)]"
+								>
+									{stack.name}
+								</a>
+							</h3>
 							<span class="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium uppercase text-indigo-300">
 								{stack.tier}
 							</span>

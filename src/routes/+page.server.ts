@@ -1,6 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { projects, stacks, substacks, user } from '$lib/server/db/schema';
+import { getUserStackMap } from '$lib/server/my-stack';
 import { getUserSignals } from '$lib/server/signals';
 import type { PageServerLoad } from './$types';
 
@@ -54,6 +55,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		.limit(6);
 
 	const userSignals = locals.user ? await getUserSignals(db, locals.user.id) : {};
+	const userStackMap = locals.user ? await getUserStackMap(db, locals.user.id) : {};
 
 	return {
 		feed,
@@ -62,6 +64,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		projects: filteredProjects,
 		stacks: featuredStacks,
 		publicLabs,
-		userSignals
+		userSignals,
+		userStackMap
 	};
 };

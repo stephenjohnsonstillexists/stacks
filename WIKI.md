@@ -57,12 +57,17 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
 
 ## Verification & Current State
 - `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
-- `npm run db:seed`: Passed (founder profile, 6 Substacks, 5 Projects, 1 Official Stack seeded).
+- `npm run db:seed`: Passed (founder profile, 6 Substacks, 9 Projects, Alternatives, Fork lineage, 1 Official Stack, and initial comment seeded).
 - `npm run check`: Passed (0 errors, 0 warnings).
-- `npm run test`: Passed (4/4 tests passing across schema and 3-signal voting service).
+- `npm run test`: Passed (6/6 tests passing across schema, 3-signal voting, comments, and My Stack services).
 - `npm run build`: Passed (production Node adapter bundle built cleanly).
-- Completed features: Better Auth `/auth` sign-in/sign-up UI, session header with sign-out, `/api/signals` toggle endpoint, and interactive `<SignalBar>` component wired on both Projects and Purpose-Built Stacks (plus `/` keyboard shortcut to focus search).
-- Next steps: Project & Stack detail pages (Alternatives, Forks, auditable install modes, comments, "Add to My Stack"), followed by "My Stack" user profile pages & editor.
+- Completed features:
+  - Better Auth `/auth` sign-in/sign-up UI & session header
+  - `/api/signals` toggle endpoint + `<SignalBar>` on Projects and Stacks
+  - `/api/comments` & `/api/my-stack` endpoints + `<CommentSection>`, `<AddToStackButton>`, and `<InstallTabs>` (`Easy` / `Recommended` / `Secure` / `Manual`)
+  - Project detail pages (`/projects/[slug]`) with Alternatives, Fork lineage, Used-In-Stacks cross-links, and auditable install snippets
+  - Purpose-Built Stack detail pages (`/stacks/[slug]`) with ordered components, roles, Compose/manual install artifacts, and discussion
+- Next steps: "My Stack" user profile pages & editor (`/u/[username]`, `/my-stack`, public directory, selective import), plus Submit Project / Create Stack forms and public `/mod-log`.
 
 ## Related Pages
 - `docs/DATA_MODEL.md`
