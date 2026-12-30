@@ -7,9 +7,16 @@
 		targetId: string;
 		initialComments: CommentView[];
 		isSignedIn: boolean;
+		currentUserName?: string | null;
 	}
 
-	let { targetType, targetId, initialComments, isSignedIn }: Props = $props();
+	let {
+		targetType,
+		targetId,
+		initialComments,
+		isSignedIn,
+		currentUserName = null
+	}: Props = $props();
 
 	let addedComments = $state<CommentView[]>([]);
 	let bodyText = $state('');
@@ -33,100 +40,108 @@
 			});
 			const payload = await res.json();
 			if (!res.ok) {
-				errorMessage = payload.error ?? 'Could not post comment.';
+				errorMessage = payload.error ?? 'Could not post reply.';
 				return;
 			}
 			addedComments = [payload.comment, ...addedComments];
 			bodyText = '';
 		} catch {
-			errorMessage = 'Network error while posting comment.';
+			errorMessage = 'Network error while posting reply.';
 		} finally {
 			submitting = false;
 		}
 	}
 
-	function formatDate(d: Date | string) {
+	function timeAgo(d: Date | string): string {
 		const date = typeof d === 'string' ? new Date(d) : d;
-		return date.toLocaleDateString('en-US', {
-			month: 'short',
-			day: 'numeric',
-			year: 'numeric'
-		});
+		const diffMins = Math.max(1, Math.floor((Date.now() - date.getTime()) / 60000));
+		if (diffMins < 60) return `${diffMins}m`;
+		const diffHours = Math.floor(diffMins / 60);
+		if (diffHours < 24) return `${diffHours}h`;
+		const diffDays = Math.floor(diffHours / 24);
+		if (diffDays < 30) return `${diffDays}d`;
+		return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	}
 </script>
 
-<section class="space-y-4">
-	<div class="flex items-center justify-between">
-		<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-			Discussion ({allComments.length})
-		</h2>
-		<span class="text-[11px] text-[var(--text-muted)]">
-			Free speech first. Spam, scams, malware, and doxxing only.
-		</span>
-	</div>
-
+<!-- Seamless X-style Inline Reply Composer -->
+<div class="border-b border-[var(--border-subtle)] py-3.5">
 	{#if isSignedIn}
-		<form onsubmit={submitComment} class="space-y-2">
-			<label for="comment-body" class="sr-only">Write a comment</label>
-			<textarea
-				id="comment-body"
-				rows={3}
-				bind:value={bodyText}
-				placeholder="Share real-world notes, hardware gotchas, or opinions..."
-				class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-			></textarea>
-			{#if errorMessage}
-				<p class="text-xs text-rose-400" role="alert">{errorMessage}</p>
-			{/if}
-			<div class="flex justify-end">
-				<button
-					type="submit"
-					disabled={submitting || !bodyText.trim()}
-					class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
-				>
-					{submitting ? 'Posting...' : 'Post Comment'}
-				</button>
+		<form onsubmit={submitComment} class="flex items-start gap-3">
+			<AvatarBadge name={currentUserName ?? 'Builder'} size="md" />
+			<div class="min-w-0 flex-1">
+				<label for="comment-body" class="sr-only">Post your reply</label>
+				<textarea
+					id="comment-body"
+					rows={2}
+					bind:value={bodyText}
+					placeholder="Post your reply"
+					class="w-full resize-none bg-transparent py-1 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+				></textarea>
+				{#if errorMessage}
+					<p class="mt-1 text-xs text-rose-400" role="alert">{errorMessage}</p>
+				{/if}
 			</div>
+			<button
+				type="submit"
+				disabled={submitting || !bodyText.trim()}
+				class="shrink-0 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
+			>
+				{submitting ? '...' : 'Reply'}
+			</button>
 		</form>
 	{:else}
-		<div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 text-xs text-[var(--text-secondary)]">
-			<a href="/auth" class="text-[var(--accent)] underline hover:text-indigo-300">Sign in</a>
-			to join the discussion or drop install notes.
+		<div class="flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
+			<span>Post your reply to join the discussion.</span>
+			<a
+				href="/auth"
+				class="rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+			>
+				Sign In
+			</a>
 		</div>
 	{/if}
+</div>
 
-	<div class="space-y-3">
-		{#if allComments.length === 0}
-			<p class="text-xs text-[var(--text-muted)]">No comments yet. Be the first to share real-world notes.</p>
-		{:else}
-			{#each allComments as comment}
-				<div class="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
-					<AvatarBadge name={comment.author.name} size="sm" />
-					<div class="min-w-0 flex-1">
-						<div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-							<div class="flex items-center gap-1.5">
-								{#if comment.author.username}
-									<a
-										href="/u/{comment.author.username}"
-										class="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-									>
-										{comment.author.name}
-									</a>
-									<span class="font-mono text-[11px] text-[var(--text-muted)]">
-										@{comment.author.username}
-									</span>
-								{:else}
-									<span class="font-medium text-[var(--text-primary)]">{comment.author.name}</span>
-								{/if}
-							</div>
-							<time>{formatDate(comment.createdAt)}</time>
-						</div>
-						<p class="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
-							{comment.body}
-						</p>
+<!-- Seamless Hairline-Divided Replies Thread (No Separate Bubbles) -->
+<div class="divide-y divide-[var(--border-subtle)]">
+	{#if allComments.length === 0}
+		<p class="py-6 text-center text-xs text-[var(--text-muted)]">
+			No replies yet. Be the first to share real-world notes.
+		</p>
+	{:else}
+		{#each allComments as comment}
+			<div class="flex items-start gap-3 py-3.5">
+				{#if comment.author.username}
+					<a href="/u/{comment.author.username}" aria-label={comment.author.name}>
+						<AvatarBadge name={comment.author.name} size="md" />
+					</a>
+				{:else}
+					<AvatarBadge name={comment.author.name} size="md" />
+				{/if}
+
+				<div class="min-w-0 flex-1">
+					<div class="flex flex-wrap items-center gap-1.5 text-xs">
+						{#if comment.author.username}
+							<a
+								href="/u/{comment.author.username}"
+								class="font-semibold text-[var(--text-primary)] hover:underline"
+							>
+								{comment.author.name}
+							</a>
+							<span class="font-mono text-[var(--text-muted)]">
+								@{comment.author.username}
+							</span>
+						{:else}
+							<span class="font-semibold text-[var(--text-primary)]">{comment.author.name}</span>
+						{/if}
+						<span class="text-[var(--text-muted)]">&middot; {timeAgo(comment.createdAt)}</span>
 					</div>
+					<p class="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-primary)]">
+						{comment.body}
+					</p>
 				</div>
-			{/each}
-		{/if}
-	</div>
-</section>
+			</div>
+		{/each}
+	{/if}
+</div>

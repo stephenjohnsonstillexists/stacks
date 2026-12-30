@@ -7,7 +7,8 @@ import {
 	projects,
 	stackItems,
 	stacks,
-	substacks
+	substacks,
+	user
 } from '$lib/server/db/schema';
 import { listComments } from '$lib/server/comments';
 import { getUserStackMap } from '$lib/server/my-stack';
@@ -19,10 +20,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.select({
 			project: projects,
 			substackName: substacks.name,
-			substackSlug: substacks.slug
+			substackSlug: substacks.slug,
+			submitterName: user.name,
+			submitterUsername: user.username
 		})
 		.from(projects)
 		.innerJoin(substacks, eq(projects.substackId, substacks.id))
+		.leftJoin(user, eq(projects.submittedById, user.id))
 		.where(eq(projects.slug, params.slug))
 		.limit(1);
 
@@ -35,7 +39,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		tags: JSON.parse(row.project.tags) as string[],
 		platforms: JSON.parse(row.project.platforms) as string[],
 		substackName: row.substackName,
-		substackSlug: row.substackSlug
+		substackSlug: row.substackSlug,
+		submitterName: row.submitterName,
+		submitterUsername: row.submitterUsername
 	};
 
 	const alternatives = await db
