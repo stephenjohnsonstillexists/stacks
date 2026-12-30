@@ -165,8 +165,10 @@
 		{/if}
 	</div>
 
-	<!-- Permanent Flush Right Rail (Sticky) -->
-	<aside class="space-y-5 lg:sticky lg:top-16 lg:self-start lg:border-l lg:border-[var(--border-subtle)] lg:pl-5">
+	<!-- Permanent Flush Right Rail (Sticky, distinct rail background) -->
+	<aside
+		class="space-y-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 p-4 lg:sticky lg:top-16 lg:self-start"
+	>
 		<!-- Ranked Stacks (Permanent Fixture) -->
 		<TrendingStacks
 			initialStacks={data.stacks}
