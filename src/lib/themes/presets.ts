@@ -40,7 +40,7 @@ export interface StacksLook {
 
 export const DEFAULT_LOOK: StacksLook = {
 	version: 1,
-	presetId: 'dark',
+	presetId: 'gruvbox-dark',
 	accentOverride: null,
 	density: 'comfortable',
 	radius: 'crisp',
@@ -273,19 +273,23 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 export const ACCENT_SWATCHES = [
-	'#6366f1',
-	'#3b82f6',
-	'#06b6d4',
-	'#10b981',
-	'#f59e0b',
+	'#fe8019',
 	'#f97316',
-	'#f43f5e',
-	'#ec4899',
-	'#a855f7'
+	'#f59e0b',
+	'#10b981',
+	'#06b6d4',
+	'#3b82f6',
+	'#6366f1',
+	'#a855f7',
+	'#f43f5e'
 ];
 
 export function getPresetById(id: string): ThemePreset {
-	return THEME_PRESETS.find((p) => p.id === id) ?? THEME_PRESETS[0];
+	return (
+		THEME_PRESETS.find((p) => p.id === id) ??
+		THEME_PRESETS.find((p) => p.id === DEFAULT_LOOK.presetId) ??
+		THEME_PRESETS[0]
+	);
 }
 
 export function hexToRgba(hex: string, alpha: number): string {

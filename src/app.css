@@ -1,6 +1,29 @@
 @import 'tailwindcss';
 
 :root,
+[data-theme='gruvbox-dark'] {
+	--bg-base: #1d2021;
+	--bg-surface: #282828;
+	--bg-elevated: #32302f;
+	--bg-rail: #242220;
+	--border-subtle: #3c3836;
+	--border-strong: #504945;
+	--text-primary: #ebdbb2;
+	--text-secondary: #d5c4a1;
+	--text-muted: #928374;
+	--accent: #fe8019;
+	--accent-soft: rgba(254, 128, 25, 0.16);
+	--signal-recommend: #b8bb26;
+	--signal-visibility: #fabd2f;
+	--signal-love: #fb4934;
+	--radius-sm: 6px;
+	--radius-md: 10px;
+	--card-pad: 1.25rem;
+	--stack-gap: 1rem;
+	--font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 [data-theme='dark'] {
 	--bg-base: #0b0c0e;
 	--bg-surface: #121418;
@@ -16,12 +39,6 @@
 	--signal-recommend: #22c55e;
 	--signal-visibility: #f59e0b;
 	--signal-love: #f43f5e;
-	--radius-sm: 6px;
-	--radius-md: 10px;
-	--card-pad: 1.25rem;
-	--stack-gap: 1rem;
-	--font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .font-mono,

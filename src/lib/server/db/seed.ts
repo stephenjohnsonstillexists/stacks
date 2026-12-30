@@ -10,6 +10,7 @@ import {
 	userStackEntries,
 	comments
 } from './schema';
+import { seedExpansion } from './seed-expansion';
 import { seedLivingEcosystem } from './seed-ecosystem';
 import { seedSystemInventory } from './seed-system-inventory';
 
@@ -1289,8 +1290,9 @@ async function seed() {
 
 	const inventoryCount = await seedSystemInventory(db);
 	const eco = await seedLivingEcosystem(db);
+	const exp = await seedExpansion(db);
 	console.log(
-		`Seed complete (+${inventoryCount} system tools, +${eco.alternativeEdges} alternative edges, +${eco.stackLinks} stack links).`
+		`Seed complete (+${inventoryCount} system tools, +${exp.projects} expansion tools, +${exp.stacks} stacks, +${eco.alternativeEdges + exp.altEdges} alternative edges, +${eco.stackLinks + exp.stackItemLinks} stack links).`
 	);
 }
 
