@@ -1,0 +1,18 @@
+services:
+  stacks:
+    build: .
+    container_name: stacks
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:/data/stacks.db
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-change-me-in-production}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
+      - ORIGIN=${ORIGIN:-http://localhost:3000}
+    volumes:
+      - stacks_data:/data
+
+volumes:
+  stacks_data:

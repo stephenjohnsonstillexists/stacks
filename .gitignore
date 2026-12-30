@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build & SvelteKit output
+.svelte-kit/
+build/
+dist/
+.output/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & uploads
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Private project notes & ops files (never publish to GitHub)
+Cloudflare/
+StacksBeginningConvo.md
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

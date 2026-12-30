@@ -1,0 +1,68 @@
+---
+type: project
+title: Stacks
+folder: ~/Antigravity/Work/Stacks
+conversations:
+  - 93862b6f-2d90-47c4-abc2-8e01e8f4153b
+status: active
+updated: 2026-12-29
+tags: [stacks, sveltekit, drizzle, sqlite, better-auth, docker, discovery, homelab]
+---
+
+# Stacks (`stacksapp.dev`)
+
+| Field | Value |
+| :--- | :--- |
+| **Status** | Active (MVP scaffolded and verified) |
+| **Primary Host(s)** | Local dev on `oslarchy`; Docker Compose target for `synoslo` / `oracle-vm2` |
+| **Tech Stack** | SvelteKit 2 (Svelte 5), TypeScript, Tailwind CSS v4, Drizzle ORM, SQLite (`@libsql/client`), Better Auth, Docker Compose |
+| **Key Paths** | `~/Antigravity/Work/Stacks/`, `AGENTS.md`, `.agents/skills/`, `docs/DATA_MODEL.md`, `src/lib/server/db/schema.ts` |
+| **Endpoints / Entrypoints** | `npm run dev` (`:5173`), Docker Compose (`127.0.0.1:3000`), `/api/auth/[...all]` |
+| **Conversation ID(s)** | `93862b6f-2d90-47c4-abc2-8e01e8f4153b` |
+
+## Overview & Purpose
+**Stacks** (`stacksapp.dev`) is an open-source, self-hostable, free-speech discovery and deployment platform for software, AI tools, and homelab systems. It centers on three core objects:
+1. **Projects**: Individual tools with direct original-source links, creator credit, alternatives, forks, hardware compatibility notes, and auditable install guidance.
+2. **Stacks**: Purpose-built, forkable collections of tools working together.
+3. **The Stack**: Personal, searchable, browsable user profiles showing what real builders actually run.
+
+It uses three separate voting signals (**I Recommend This**, **Increase Visibility**, **I Love This**) and three feeds (**AI Feed**, **People Feed**, **Hybrid Feed**), with zero paywalled features and a transparent moderation log limited strictly to spam, scams, malware, doxxing, and coordinated platform abuse.
+
+## Architecture & Key Components
+- **Project Rules & Custom Skills**:
+  - `AGENTS.md`: Project system prompt and MVP guardrails.
+  - `.agents/skills/stacks-design-system/SKILL.md`: Visual tokens, dark/pure-black theme architecture, card anatomy, and keyboard navigation baseline.
+  - `.agents/skills/stacks-install-artifacts/SKILL.md`: Auditable install guidance templates (`Easy`, `Recommended`, `Secure`, `Manual`).
+  - `.agents/skills/stacks-seed-ingestion/SKILL.md`: Attribution and seed normalization rules.
+- **Database & Auth**:
+  - `src/lib/server/db/schema.ts`: Drizzle SQLite schema covering Better Auth tables, `substacks`, `projects`, `project_alternatives`, `project_forks`, `stacks`, `stack_items`, `user_stack_entries`, `signals`, `comments`, `reports`, and `mod_logs`.
+  - `src/lib/server/db/seed.ts`: Initial Substacks, curated Projects, purpose-built Stack, and founder "The Stack" profile.
+  - `src/lib/server/auth.ts` & `src/hooks.server.ts`: Better Auth integration with SvelteKit.
+- **UI & Deployment**:
+  - `src/routes/+layout.svelte` & `src/routes/+page.svelte`: True dark + pure black toggle, Hybrid/AI/People feed tabs, Substack filter pills, 3-signal voting buttons, Purpose-Built Stacks, and Public Labs sidebar.
+  - `Dockerfile` & `docker-compose.yml`: Single-container self-hosting with persistent `/data` SQLite volume.
+
+## Configuration, Workflows & Keybindings
+- Local setup:
+  - `npm install`
+  - `npm run db:push`
+  - `npm run db:seed`
+  - `npm run dev`
+- Verification: `npm run check && npm run test && npm run build`
+- Private operational files (`Cloudflare/`, `StacksBeginningConvo.md`, `.env`, `data/`) are excluded in `.gitignore`.
+
+## Issues Resolved & Gotchas
+- **Peer dependency alignment**: `better-auth@1.7.32` requires `drizzle-kit >= 0.31.4` and `drizzle-orm >= 0.45.2`; updated `package.json` accordingly.
+- **Build-time auth secret check**: Better Auth threw when `BETTER_AUTH_SECRET` was unset during `vite build`; guarded build-time fallback using SvelteKit's `building` flag in `src/lib/server/auth.ts`.
+
+## Verification & Current State
+- `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
+- `npm run db:seed`: Passed (founder profile, 6 Substacks, 5 Projects, 1 Official Stack seeded).
+- `npm run check`: Passed (0 errors, 0 warnings).
+- `npm run test`: Passed (2/2 schema tests passing).
+- `npm run build`: Passed (production Node adapter bundle built cleanly).
+- Next steps: Implement interactive 3-signal voting endpoint, Project & Stack detail pages, "The Stack" profile editor, auth UI, and FTS5 search.
+
+## Related Pages
+- `docs/DATA_MODEL.md`
+- `docs/MVP_BACKLOG.md`
