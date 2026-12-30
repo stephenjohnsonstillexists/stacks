@@ -267,16 +267,25 @@
 			id="my-stack"
 			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
 		>
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Public Stacks
-			</h2>
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+					Public Stacks
+				</h2>
+				<a href="/people" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+					Browse all -&gt;
+				</a>
+			</div>
 			<div class="mt-4 space-y-3">
 				{#each data.publicLabs as lab}
 					<div>
 						<div class="text-sm font-medium text-[var(--text-primary)]">
-							{lab.name}
 							{#if lab.username}
-								<span class="font-mono text-xs text-[var(--text-muted)]">@{lab.username}</span>
+								<a href="/u/{lab.username}" class="hover:text-[var(--accent)]">
+									{lab.name}
+									<span class="font-mono text-xs text-[var(--text-muted)]">@{lab.username}</span>
+								</a>
+							{:else}
+								{lab.name}
 							{/if}
 						</div>
 						{#if lab.bio}

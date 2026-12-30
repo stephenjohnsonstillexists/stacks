@@ -1,0 +1,317 @@
+<script lang="ts">
+	import { invalidateAll } from '$app/navigation';
+	import type { UsageStatus } from '$lib/server/my-stack';
+	import type { StackVisibility } from '$lib/server/profiles';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+
+	let nameOverride = $state<string | null>(null);
+	let usernameOverride = $state<string | null>(null);
+	let bioOverride = $state<string | null>(null);
+	let hardwareOverride = $state<string | null>(null);
+	let visibilityOverride = $state<StackVisibility | null>(null);
+
+	let name = $derived(nameOverride ?? data.profileUser.name);
+	let username = $derived(usernameOverride ?? data.profileUser.username ?? '');
+	let bio = $derived(bioOverride ?? data.profileUser.bio ?? '');
+	let hardwareProfile = $derived(hardwareOverride ?? data.profileUser.hardwareProfile ?? '');
+	let stackVisibility = $derived(visibilityOverride ?? data.profileUser.stackVisibility);
+
+	let savingProfile = $state(false);
+	let profileMessage = $state('');
+	let profileError = $state('');
+	let busyEntryId = $state<string | null>(null);
+
+	async function saveProfile(event: SubmitEvent) {
+		event.preventDefault();
+		savingProfile = true;
+		profileMessage = '';
+		profileError = '';
+
+		try {
+			const res = await fetch('/api/profile', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					name,
+					username: username.trim() || null,
+					bio: bio.trim() || null,
+					hardwareProfile: hardwareProfile.trim() || null,
+					stackVisibility
+				})
+			});
+			const payload = await res.json();
+			if (!res.ok) {
+				profileError = payload.error ?? 'Could not save profile.';
+				return;
+			}
+			profileMessage = 'Saved profile settings.';
+			await invalidateAll();
+		} catch {
+			profileError = 'Network error while saving profile.';
+		} finally {
+			savingProfile = false;
+		}
+	}
+
+	async function updateEntryStatus(
+		entryId: string,
+		targetType: 'project' | 'stack',
+		targetId: string,
+		usageStatus: UsageStatus,
+		notes: string | null
+	) {
+		busyEntryId = entryId;
+		try {
+			await fetch('/api/my-stack', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ targetType, targetId, usageStatus, notes })
+			});
+			await invalidateAll();
+		} finally {
+			busyEntryId = null;
+		}
+	}
+
+	async function removeEntry(
+		entryId: string,
+		targetType: 'project' | 'stack',
+		targetId: string
+	) {
+		busyEntryId = entryId;
+		try {
+			await fetch('/api/my-stack', {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ targetType, targetId })
+			});
+			await invalidateAll();
+		} finally {
+			busyEntryId = null;
+		}
+	}
+</script>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+	<div>
+		<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">My Stack</h1>
+		<p class="mt-1 text-sm text-[var(--text-secondary)]">
+			Track what you actually run, record notes, and choose whether to share your setup publicly.
+		</p>
+	</div>
+
+	{#if data.profileUser.username}
+		<a
+			href="/u/{data.profileUser.username}"
+			class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+		>
+			View Public Page (/u/{data.profileUser.username}) -&gt;
+		</a>
+	{/if}
+</div>
+
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+	<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+		<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+			Profile &amp; Visibility
+		</h2>
+
+		<form onsubmit={saveProfile} class="mt-4 space-y-4">
+			<div>
+				<label for="profile-name" class="block text-xs font-medium text-[var(--text-secondary)]">
+					Display Name
+				</label>
+				<input
+					id="profile-name"
+					type="text"
+					value={name}
+					oninput={(e) => (nameOverride = e.currentTarget.value)}
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				/>
+			</div>
+
+			<div>
+				<label for="profile-username" class="block text-xs font-medium text-[var(--text-secondary)]">
+					Handle (your /u/handle link)
+				</label>
+				<input
+					id="profile-username"
+					type="text"
+					value={username}
+					oninput={(e) => (usernameOverride = e.currentTarget.value)}
+					placeholder="yourhandle"
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm font-mono text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				/>
+			</div>
+
+			<div>
+				<label for="profile-visibility" class="block text-xs font-medium text-[var(--text-secondary)]">
+					Stack Visibility
+				</label>
+				<select
+					id="profile-visibility"
+					value={stackVisibility}
+					onchange={(e) => (visibilityOverride = e.currentTarget.value as StackVisibility)}
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				>
+					<option value="public">Public (listed in People directory)</option>
+					<option value="unlisted">Unlisted (only via direct link)</option>
+					<option value="private">Private (only visible to you)</option>
+				</select>
+			</div>
+
+			<div>
+				<label for="profile-bio" class="block text-xs font-medium text-[var(--text-secondary)]">
+					Bio
+				</label>
+				<textarea
+					id="profile-bio"
+					rows={3}
+					value={bio}
+					oninput={(e) => (bioOverride = e.currentTarget.value)}
+					placeholder="What you build, host, or tinker with..."
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				></textarea>
+			</div>
+
+			<div>
+				<label for="profile-hw" class="block text-xs font-medium text-[var(--text-secondary)]">
+					Hardware Profile (plain text or JSON)
+				</label>
+				<textarea
+					id="profile-hw"
+					rows={2}
+					value={hardwareProfile}
+					oninput={(e) => (hardwareOverride = e.currentTarget.value)}
+					placeholder="e.g. Omarchy Linux, Synology DS218+, Intel Arc"
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 text-xs font-mono text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				></textarea>
+			</div>
+
+			{#if profileError}
+				<p class="text-xs text-rose-400" role="alert">{profileError}</p>
+			{/if}
+			{#if profileMessage}
+				<p class="text-xs text-emerald-400" role="status">{profileMessage}</p>
+			{/if}
+
+			<button
+				type="submit"
+				disabled={savingProfile}
+				class="w-full rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-60 cursor-pointer"
+			>
+				{savingProfile ? 'Saving...' : 'Save Profile Settings'}
+			</button>
+		</form>
+	</section>
+
+	<div class="space-y-6 lg:col-span-2">
+		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				Saved Purpose-Built Stacks ({data.entries.stacks.length})
+			</h2>
+			{#if data.entries.stacks.length === 0}
+				<p class="mt-3 text-xs text-[var(--text-muted)]">
+					No purpose-built Stacks saved yet. Browse <a href="/" class="text-[var(--accent)] underline">Discover</a> and click "+ Add to My Stack".
+				</p>
+			{:else}
+				<div class="mt-4 space-y-3">
+					{#each data.entries.stacks as item}
+						<div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<a href="/stacks/{item.slug}" class="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">
+									{item.name}
+								</a>
+								<div class="flex items-center gap-2">
+									<select
+										aria-label="Status for {item.name}"
+										value={item.usageStatus}
+										disabled={busyEntryId === item.entryId}
+										onchange={(e) =>
+											updateEntryStatus(
+												item.entryId,
+												'stack',
+												item.stackId,
+												e.currentTarget.value as UsageStatus,
+												item.notes
+											)}
+										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-primary)]"
+									>
+										<option value="running">Running</option>
+										<option value="trying">Trying</option>
+										<option value="saved">Saved</option>
+										<option value="retired">Retired</option>
+									</select>
+									<button
+										type="button"
+										disabled={busyEntryId === item.entryId}
+										onclick={() => removeEntry(item.entryId, 'stack', item.stackId)}
+										class="rounded border border-[var(--border-subtle)] px-2 py-1 text-xs text-[var(--text-muted)] hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+									>
+										Remove
+									</button>
+								</div>
+							</div>
+							<p class="mt-1 text-xs text-[var(--text-secondary)]">{item.purpose}</p>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</section>
+
+		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				Saved Projects ({data.entries.projects.length})
+			</h2>
+			{#if data.entries.projects.length === 0}
+				<p class="mt-3 text-xs text-[var(--text-muted)]">
+					No individual tools saved yet. Click "+ Add to My Stack" on any Project page.
+				</p>
+			{:else}
+				<div class="mt-4 space-y-3">
+					{#each data.entries.projects as item}
+						<div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<a href="/projects/{item.slug}" class="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">
+									{item.name}
+								</a>
+								<div class="flex items-center gap-2">
+									<select
+										aria-label="Status for {item.name}"
+										value={item.usageStatus}
+										disabled={busyEntryId === item.entryId}
+										onchange={(e) =>
+											updateEntryStatus(
+												item.entryId,
+												'project',
+												item.projectId,
+												e.currentTarget.value as UsageStatus,
+												item.notes
+											)}
+										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-primary)]"
+									>
+										<option value="running">Running</option>
+										<option value="trying">Trying</option>
+										<option value="saved">Saved</option>
+										<option value="retired">Retired</option>
+									</select>
+									<button
+										type="button"
+										disabled={busyEntryId === item.entryId}
+										onclick={() => removeEntry(item.entryId, 'project', item.projectId)}
+										class="rounded border border-[var(--border-subtle)] px-2 py-1 text-xs text-[var(--text-muted)] hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+									>
+										Remove
+									</button>
+								</div>
+							</div>
+							<p class="mt-1 text-xs text-[var(--text-secondary)]">{item.tagline}</p>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</section>
+	</div>
+</div>

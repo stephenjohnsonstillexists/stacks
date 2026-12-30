@@ -59,7 +59,7 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
 - `npm run db:push`: Passed (SQLite schema applied to `data/stacks.db`).
 - `npm run db:seed`: Passed (founder profile, 6 Substacks, 9 Projects, Alternatives, Fork lineage, 1 Official Stack, and initial comment seeded).
 - `npm run check`: Passed (0 errors, 0 warnings).
-- `npm run test`: Passed (6/6 tests passing across schema, 3-signal voting, comments, and My Stack services).
+- `npm run test`: Passed (8/8 tests passing across schema, 3-signal voting, comments, My Stack, and profile visibility rules).
 - `npm run build`: Passed (production Node adapter bundle built cleanly).
 - Completed features:
   - Better Auth `/auth` sign-in/sign-up UI & session header
@@ -67,7 +67,8 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
   - `/api/comments` & `/api/my-stack` endpoints + `<CommentSection>`, `<AddToStackButton>`, and `<InstallTabs>` (`Easy` / `Recommended` / `Secure` / `Manual`)
   - Project detail pages (`/projects/[slug]`) with Alternatives, Fork lineage, Used-In-Stacks cross-links, and auditable install snippets
   - Purpose-Built Stack detail pages (`/stacks/[slug]`) with ordered components, roles, Compose/manual install artifacts, and discussion
-- Next steps: "My Stack" user profile pages & editor (`/u/[username]`, `/my-stack`, public directory, selective import), plus Submit Project / Create Stack forms and public `/mod-log`.
+  - Personal Stack profiles & editor: `/u/[username]` (visibility-enforced public/unlisted/private view with one-click selective import), `/my-stack` (profile/handle/bio/hardware/visibility editor + item status manager), `/people` (searchable public Stacks directory), and `/api/profile`
+- Next steps: Submit Project & Create Community Stack flows, public `/mod-log` transparency page, quiet Support page, and UI/UX refinement pass.
 
 ## Related Pages
 - `docs/DATA_MODEL.md`
