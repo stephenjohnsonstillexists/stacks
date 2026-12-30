@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
+	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
@@ -14,10 +16,40 @@
 			return (
 				p.name.toLowerCase().includes(q) ||
 				p.tagline.toLowerCase().includes(q) ||
-				p.tags.some((t) => t.toLowerCase().includes(q))
+				p.tags.some((t) => t.toLowerCase().includes(q)) ||
+				(p.submitterUsername?.toLowerCase().includes(q) ?? false)
 			);
 		})
 	);
+
+	function buildUrl(params: { feed?: string; sort?: string; substack?: string }) {
+		const f = params.feed ?? data.feed;
+		const s = params.sort ?? data.sort;
+		const sub = params.substack !== undefined ? params.substack : data.substackSlug;
+		const qs = new URLSearchParams();
+		if (f && f !== 'hybrid') qs.set('feed', f);
+		if (s && s !== 'rising') qs.set('sort', s);
+		if (sub) qs.set('substack', sub);
+		const str = qs.toString();
+		return str ? `/?${str}` : '/';
+	}
+
+	function surpriseMe() {
+		const pool = visibleProjects.length > 0 ? visibleProjects : data.projects;
+		if (pool.length === 0) return;
+		const pick = pool[Math.floor(Math.random() * pool.length)];
+		goto(`/projects/${pick.slug}`);
+	}
+
+	function timeAgo(value: Date | string): string {
+		const date = typeof value === 'string' ? new Date(value) : value;
+		const diffMins = Math.max(1, Math.floor((Date.now() - date.getTime()) / 60000));
+		if (diffMins < 60) return `${diffMins}m ago`;
+		const diffHours = Math.floor(diffMins / 60);
+		if (diffHours < 24) return `${diffHours}h ago`;
+		const diffDays = Math.floor(diffHours / 24);
+		return `${diffDays}d ago`;
+	}
 
 	function handleWindowKeydown(event: KeyboardEvent) {
 		const target = event.target as HTMLElement | null;
@@ -35,113 +67,218 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<section class="mb-8 flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6">
-	<div class="flex flex-wrap items-end justify-between gap-4">
-		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Discover real tools &amp; live stacks</h1>
-			<p class="mt-1 text-sm text-[var(--text-secondary)]">
-				High-signal discovery for developers, homelabbers, and tinkerers. Direct credit to creators.
+<!-- Hero Social Pulse Banner -->
+<section
+	class="relative mb-6 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
+>
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full blur-3xl"
+		style="background: var(--accent-soft);"
+	></div>
+
+	<div class="relative flex flex-wrap items-center justify-between gap-4">
+		<div class="max-w-xl">
+			<div class="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+				<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+				<span>
+					{data.stats.projects} tools &middot; {data.stats.builders} public stacks &middot; {data.stats.takes} live takes
+				</span>
+			</div>
+			<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+				Where builders drop the coolest new tools &amp; real setups
+			</h1>
+			<p class="mt-1.5 text-sm text-[var(--text-secondary)]">
+				Free speech, direct credit to creators, auditable installs, and zero algorithmic outrage.
 			</p>
 		</div>
 
-		<div class="w-full sm:w-80">
+		<div class="flex flex-wrap items-center gap-2.5">
+			<button
+				type="button"
+				onclick={surpriseMe}
+				class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+			>
+				Surprise Me
+			</button>
+			<a
+				href="/submit"
+				class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:opacity-90"
+			>
+				+ Drop a Find
+			</a>
+		</div>
+	</div>
+</section>
+
+<!-- Controls Strip: Feeds, Sort Lanes, Search, Substacks -->
+<section class="mb-6 space-y-3">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-wrap items-center gap-2">
+			<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
+				<a
+					href={buildUrl({ feed: 'hybrid' })}
+					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'hybrid'
+						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+				>
+					Hybrid
+				</a>
+				<a
+					href={buildUrl({ feed: 'ai' })}
+					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'ai'
+						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+				>
+					AI Feed
+				</a>
+				<a
+					href={buildUrl({ feed: 'people' })}
+					class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'people'
+						? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+						: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
+				>
+					People Feed
+				</a>
+			</div>
+
+			<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
+				<a
+					href={buildUrl({ sort: 'rising' })}
+					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'rising'
+						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+				>
+					Rising
+				</a>
+				<a
+					href={buildUrl({ sort: 'loved' })}
+					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'loved'
+						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+				>
+					Most Loved
+				</a>
+				<a
+					href={buildUrl({ sort: 'recommended' })}
+					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'recommended'
+						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+				>
+					Recommended
+				</a>
+				<a
+					href={buildUrl({ sort: 'newest' })}
+					class="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors {data.sort === 'newest'
+						? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+						: 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}"
+				>
+					Just Dropped
+				</a>
+			</div>
+		</div>
+
+		<div class="w-full sm:w-72">
 			<label for="global-search" class="sr-only">Search projects and tags</label>
 			<input
 				bind:this={searchInput}
 				id="global-search"
 				type="search"
 				bind:value={searchQuery}
-				placeholder="Filter projects, tags... (press /)"
-				class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+				placeholder="Search tools, tags, @builders... (/)"
+				class="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
 			/>
 		</div>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="inline-flex rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
+	<div class="flex flex-wrap items-center gap-1.5 text-xs">
+		<a
+			href={buildUrl({ substack: '' })}
+			class="rounded-full border px-2.5 py-1 transition-colors {!data.substackSlug
+				? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+				: 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
+		>
+			All Substacks
+		</a>
+		{#each data.substacks as sub}
 			<a
-				href="/?feed=hybrid{data.substackSlug ? `&substack=${data.substackSlug}` : ''}"
-				class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'hybrid'
-					? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-					: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-			>
-				Hybrid Feed
-			</a>
-			<a
-				href="/?feed=ai{data.substackSlug ? `&substack=${data.substackSlug}` : ''}"
-				class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'ai'
-					? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-					: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-			>
-				AI Feed
-			</a>
-			<a
-				href="/?feed=people{data.substackSlug ? `&substack=${data.substackSlug}` : ''}"
-				class="rounded-[var(--radius-sm)] px-3 py-1.5 font-medium transition-colors {data.feed === 'people'
-					? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-					: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}"
-			>
-				People Feed
-			</a>
-		</div>
-
-		<div class="flex flex-wrap items-center gap-1.5 text-xs">
-			<a
-				href="/?feed={data.feed}"
-				class="rounded-full border px-2.5 py-1 {!data.substackSlug
+				href={buildUrl({ substack: sub.slug })}
+				class="rounded-full border px-2.5 py-1 transition-colors {data.substackSlug === sub.slug
 					? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
 					: 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
 			>
-				All Substacks
+				{sub.name}
 			</a>
-			{#each data.substacks as sub}
-				<a
-					href="/?feed={data.feed}&substack={sub.slug}"
-					class="rounded-full border px-2.5 py-1 {data.substackSlug === sub.slug
-						? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-						: 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
-				>
-					{sub.name}
-				</a>
-			{/each}
-		</div>
+		{/each}
 	</div>
 </section>
 
+<!-- Main Social Feed + Community Pulse Sidebar -->
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 	<div class="space-y-4 lg:col-span-2">
 		{#if visibleProjects.length === 0}
 			<div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
 				No projects match this filter yet.
+				<a href="/submit" class="ml-1 text-[var(--accent)] underline">Drop the first one.</a>
 			</div>
 		{:else}
 			{#each visibleProjects as project}
 				<article
-					class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
+					class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-all hover:border-[var(--border-strong)]"
 				>
-					<div class="flex flex-wrap items-start justify-between gap-2">
-						<div>
-							<div class="flex flex-wrap items-center gap-2">
-								<h2 class="text-base font-semibold">
-									<a
-										href="/projects/{project.slug}"
-										class="text-[var(--text-primary)] hover:text-[var(--accent)]"
-									>
-										{project.name}
-									</a>
-								</h2>
+					<!-- Social Provenance Row -->
+					<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+						<div class="flex items-center gap-2">
+							{#if project.feedSource === 'people' && project.submitterName}
+								<AvatarBadge name={project.submitterName} size="xs" />
+								<span class="text-[var(--text-muted)]">
+									Dropped by
+									{#if project.submitterUsername}
+										<a
+											href="/u/{project.submitterUsername}"
+											class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+										>
+											@{project.submitterUsername}
+										</a>
+									{:else}
+										<span class="font-medium text-[var(--text-secondary)]">
+											{project.submitterName}
+										</span>
+									{/if}
+								</span>
+							{:else}
 								<span
-									class="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide {project.feedSource === 'ai'
-										? 'bg-indigo-500/15 text-indigo-300'
-										: 'bg-emerald-500/15 text-emerald-300'}"
+									class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-500/20 text-[10px] font-bold text-indigo-300"
 								>
-									{project.feedSource === 'ai' ? 'AI Feed' : 'People Feed'}
+									AI
 								</span>
-								<span class="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
-									{project.substackName}
-								</span>
-							</div>
-							<p class="mt-1.5 text-sm text-[var(--text-secondary)]">{project.tagline}</p>
+								<span class="text-[var(--text-muted)]">Spotted by AI Feed</span>
+							{/if}
+							<span class="text-[var(--text-muted)]">&middot; {timeAgo(project.createdAt)}</span>
+						</div>
+
+						<a
+							href={buildUrl({ substack: project.substackSlug })}
+							class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+						>
+							{project.substackName}
+						</a>
+					</div>
+
+					<!-- Main Content -->
+					<div class="flex flex-wrap items-start justify-between gap-3">
+						<div class="min-w-0 flex-1">
+							<h2 class="text-lg font-semibold tracking-tight">
+								<a
+									href="/projects/{project.slug}"
+									class="text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors"
+								>
+									{project.name}
+								</a>
+							</h2>
+							<p class="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+								{project.tagline}
+							</p>
 						</div>
 
 						<a
@@ -154,9 +291,10 @@
 						</a>
 					</div>
 
+					<!-- Attribution & Tags -->
 					<div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
 						<span>
-							By
+							Built by
 							<a
 								href={project.creatorUrl}
 								target="_blank"
@@ -176,12 +314,27 @@
 						{/each}
 					</div>
 
-					{#if project.hardwareNotes}
-						<p class="mt-2.5 text-xs text-[var(--text-muted)]">
-							Hardware: <span class="text-[var(--text-secondary)]">{project.hardwareNotes}</span>
-						</p>
+					<!-- Inline Community Take Preview -->
+					{#if project.latestTake}
+						<a
+							href="/projects/{project.slug}"
+							class="mt-3.5 flex items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 hover:border-[var(--border-strong)]"
+						>
+							<AvatarBadge name={project.latestTake.authorName} size="xs" />
+							<div class="min-w-0 flex-1 text-xs">
+								<span class="font-medium text-[var(--text-secondary)]">
+									{project.latestTake.authorUsername
+										? `@${project.latestTake.authorUsername}`
+										: project.latestTake.authorName}
+								</span>
+								<span class="ml-1.5 text-[var(--text-muted)]">
+									&ldquo;{project.latestTake.body}&rdquo;
+								</span>
+							</div>
+						</a>
 					{/if}
 
+					<!-- Interactive 3-Signal Footer -->
 					<div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
 						<SignalBar
 							targetType="project"
@@ -198,9 +351,9 @@
 						<div class="flex items-center gap-3 text-xs">
 							<a
 								href="/projects/{project.slug}"
-								class="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+								class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
 							>
-								{project.commentCount} comment{project.commentCount === 1 ? '' : 's'} &middot; Details
+								{project.commentCount} take{project.commentCount === 1 ? '' : 's'} &middot; Open
 							</a>
 							<AddToStackButton
 								targetType="project"
@@ -216,12 +369,52 @@
 		{/if}
 	</div>
 
+	<!-- Right Community Sidebar -->
 	<aside class="space-y-6">
+		<!-- Latest Takes (Live Discussion Pulse) -->
+		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+			<div class="flex items-center justify-between">
+				<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+					Latest Takes
+				</h2>
+				<span class="inline-flex items-center gap-1 text-[10px] text-emerald-400">
+					<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+					Live
+				</span>
+			</div>
+
+			<div class="mt-4 space-y-3.5">
+				{#each data.latestTakes as take}
+					<a
+						href="/projects/{take.projectSlug}"
+						class="block rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 transition-colors hover:border-[var(--border-strong)]"
+					>
+						<div class="flex items-center justify-between gap-2 text-[11px]">
+							<div class="flex items-center gap-1.5">
+								<AvatarBadge name={take.authorName} size="xs" />
+								<span class="font-medium text-[var(--text-primary)]">
+									{take.authorUsername ? `@${take.authorUsername}` : take.authorName}
+								</span>
+							</div>
+							<span class="text-[var(--text-muted)]">{timeAgo(take.createdAt)}</span>
+						</div>
+						<p class="mt-1.5 line-clamp-2 text-xs text-[var(--text-secondary)]">
+							{take.body}
+						</p>
+						<p class="mt-1.5 text-[11px] font-medium text-[var(--accent)]">
+							on {take.projectName} -&gt;
+						</p>
+					</a>
+				{/each}
+			</div>
+		</section>
+
+		<!-- Purpose-Built Stacks -->
 		<section
 			id="stacks"
 			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
 		>
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+			<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
 				Purpose-Built Stacks
 			</h2>
 			<div class="mt-4 space-y-4">
@@ -242,7 +435,7 @@
 						</div>
 						<p class="mt-1 text-xs text-[var(--text-secondary)]">{stack.purpose}</p>
 						<p class="mt-2 text-[11px] text-[var(--text-muted)]">
-							Used in {stack.usedInLabsCount} public Stack{stack.usedInLabsCount === 1 ? '' : 's'}
+							Running in {stack.usedInLabsCount} public Stack{stack.usedInLabsCount === 1 ? '' : 's'}
 						</p>
 						<div class="mt-3">
 							<SignalBar
@@ -263,35 +456,38 @@
 			</div>
 		</section>
 
+		<!-- Active Builders (Public Stacks) -->
 		<section
 			id="my-stack"
 			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
 		>
 			<div class="flex items-center justify-between gap-2">
-				<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-					Public Stacks
+				<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+					Active Builders
 				</h2>
 				<a href="/people" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-					Browse all -&gt;
+					All -&gt;
 				</a>
 			</div>
 			<div class="mt-4 space-y-3">
 				{#each data.publicLabs as lab}
-					<div>
-						<div class="text-sm font-medium text-[var(--text-primary)]">
-							{#if lab.username}
-								<a href="/u/{lab.username}" class="hover:text-[var(--accent)]">
-									{lab.name}
-									<span class="font-mono text-xs text-[var(--text-muted)]">@{lab.username}</span>
-								</a>
-							{:else}
+					<a
+						href={lab.username ? `/u/${lab.username}` : '/people'}
+						class="flex items-start gap-2.5 rounded-[var(--radius-sm)] p-1.5 -mx-1.5 transition-colors hover:bg-[var(--bg-base)]"
+					>
+						<AvatarBadge name={lab.name} size="md" />
+						<div class="min-w-0 flex-1">
+							<div class="text-sm font-medium text-[var(--text-primary)]">
 								{lab.name}
+								{#if lab.username}
+									<span class="font-mono text-xs text-[var(--text-muted)]">@{lab.username}</span>
+								{/if}
+							</div>
+							{#if lab.bio}
+								<p class="mt-0.5 line-clamp-2 text-xs text-[var(--text-secondary)]">{lab.bio}</p>
 							{/if}
 						</div>
-						{#if lab.bio}
-							<p class="mt-0.5 text-xs text-[var(--text-secondary)]">{lab.bio}</p>
-						{/if}
-					</div>
+					</a>
 				{/each}
 			</div>
 		</section>

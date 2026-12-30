@@ -69,7 +69,8 @@ It uses three separate voting signals (**I Recommend This**, **Increase Visibili
   - Purpose-Built Stack detail pages (`/stacks/[slug]`) with ordered components, roles, Compose/manual install artifacts, and discussion
   - Personal Stack profiles & editor: `/u/[username]` (visibility-enforced public/unlisted/private view with one-click selective import), `/my-stack` (profile/handle/bio/hardware/visibility editor + item status manager), `/people` (searchable public Stacks directory), and `/api/profile`
   - Theme Engine & Studio: 9 official presets (`True Dark`, `Pure Black`, `Tokyo Night`, `Catppuccin Mocha`, `Gruvbox Dark`, `Nord`, `Rose Pine`, `Feral Neon`, `Paper Light`), custom accent picker, density/radius/font controls, live Custom CSS editor, shareable Look JSON export/import, zero-FOUC persistence, slide-over drawer from header, and dedicated `/themes` page
-- Next steps: Submit Project & Create Community Stack flows, public `/mod-log` transparency page, quiet Support page, and UI/UX refinement pass.
+  - Social Discovery Polish & Submissions: Hero pulse banner with **Surprise Me** & **+ Drop a Find** (`/submit` + `POST /api/projects` boosting submitter trust score), sort lanes (`Rising`, `Most Loved`, `Recommended`, `Just Dropped`), deterministic `<AvatarBadge>` monograms, "Dropped by @handle" provenance with relative timestamps, inline **Latest Take** comment previews on feed cards, and a live **Latest Takes** discussion feed + **Active Builders** sidebar
+- Next steps: Create Community Stack form, public `/mod-log` transparency page, quiet Support page, keyboard navigation (`j`/`k`/`?`), and pushing commits to GitHub.
 
 ## Related Pages
 - `docs/DATA_MODEL.md`

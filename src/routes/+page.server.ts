@@ -1,12 +1,13 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { projects, stacks, substacks, user } from '$lib/server/db/schema';
+import { comments, projects, stacks, substacks, user } from '$lib/server/db/schema';
 import { getUserStackMap } from '$lib/server/my-stack';
 import { getUserSignals } from '$lib/server/signals';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const feed = url.searchParams.get('feed') ?? 'hybrid';
+	const sort = url.searchParams.get('sort') ?? 'rising';
 	const substackSlug = url.searchParams.get('substack') ?? '';
 
 	const allSubstacks = await db.select().from(substacks).orderBy(substacks.name);
@@ -15,12 +16,64 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		.select({
 			project: projects,
 			substackName: substacks.name,
-			substackSlug: substacks.slug
+			substackSlug: substacks.slug,
+			submitterName: user.name,
+			submitterUsername: user.username
 		})
 		.from(projects)
 		.innerJoin(substacks, eq(projects.substackId, substacks.id))
-		.where(eq(projects.status, 'active'))
-		.orderBy(desc(projects.loveCount), desc(projects.recommendCount));
+		.leftJoin(user, eq(projects.submittedById, user.id))
+		.where(eq(projects.status, 'active'));
+
+	const recentCommentsRaw = await db
+		.select({
+			id: comments.id,
+			targetType: comments.targetType,
+			targetId: comments.targetId,
+			body: comments.body,
+			createdAt: comments.createdAt,
+			authorName: user.name,
+			authorUsername: user.username
+		})
+		.from(comments)
+		.innerJoin(user, eq(comments.authorId, user.id))
+		.where(eq(comments.status, 'active'))
+		.orderBy(desc(comments.createdAt))
+		.limit(30);
+
+	// Map latest comment per project for inline "Latest Take" previews
+	const latestTakeByProject = new Map<
+		string,
+		{ body: string; authorName: string; authorUsername: string | null; createdAt: Date }
+	>();
+	for (const c of recentCommentsRaw) {
+		if (c.targetType === 'project' && !latestTakeByProject.has(c.targetId)) {
+			latestTakeByProject.set(c.targetId, {
+				body: c.body,
+				authorName: c.authorName,
+				authorUsername: c.authorUsername,
+				createdAt: c.createdAt
+			});
+		}
+	}
+
+	const projectLookup = new Map(rawProjects.map((r) => [r.project.id, r.project]));
+
+	const latestTakes = recentCommentsRaw
+		.filter((c) => c.targetType === 'project' && projectLookup.has(c.targetId))
+		.slice(0, 5)
+		.map((c) => {
+			const proj = projectLookup.get(c.targetId)!;
+			return {
+				id: c.id,
+				body: c.body,
+				createdAt: c.createdAt,
+				authorName: c.authorName,
+				authorUsername: c.authorUsername,
+				projectSlug: proj.slug,
+				projectName: proj.name
+			};
+		});
 
 	const filteredProjects = rawProjects
 		.filter((row) => {
@@ -34,8 +87,20 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			tags: JSON.parse(row.project.tags) as string[],
 			platforms: JSON.parse(row.project.platforms) as string[],
 			substackName: row.substackName,
-			substackSlug: row.substackSlug
-		}));
+			substackSlug: row.substackSlug,
+			submitterName: row.submitterName,
+			submitterUsername: row.submitterUsername,
+			latestTake: latestTakeByProject.get(row.project.id) ?? null
+		}))
+		.sort((a, b) => {
+			if (sort === 'loved') return b.loveCount - a.loveCount;
+			if (sort === 'recommended') return b.recommendCount - a.recommendCount;
+			if (sort === 'newest') return b.createdAt.getTime() - a.createdAt.getTime();
+			// Default "rising": combines Visibility boosts + Loves + Recommends
+			const scoreA = a.visibilityCount * 2 + a.loveCount + a.recommendCount;
+			const scoreB = b.visibilityCount * 2 + b.loveCount + b.recommendCount;
+			return scoreB - scoreA;
+		});
 
 	const featuredStacks = await db
 		.select()
@@ -52,6 +117,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		})
 		.from(user)
 		.where(eq(user.stackVisibility, 'public'))
+		.orderBy(desc(user.trustScore))
 		.limit(6);
 
 	const userSignals = locals.user ? await getUserSignals(db, locals.user.id) : {};
@@ -59,11 +125,18 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	return {
 		feed,
+		sort,
 		substackSlug,
 		substacks: allSubstacks,
 		projects: filteredProjects,
 		stacks: featuredStacks,
 		publicLabs,
+		latestTakes,
+		stats: {
+			projects: rawProjects.length,
+			builders: publicLabs.length,
+			takes: recentCommentsRaw.length
+		},
 		userSignals,
 		userStackMap
 	};

@@ -64,6 +64,13 @@
 			</div>
 
 			<div class="flex items-center gap-2">
+				<a
+					href="/submit"
+					class="hidden sm:inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+				>
+					+ Drop Find
+				</a>
+
 				<button
 					type="button"
 					onclick={() => (themeState.studioOpen = !themeState.studioOpen)}

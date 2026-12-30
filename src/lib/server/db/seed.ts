@@ -12,13 +12,14 @@ import {
 } from './schema';
 
 const now = new Date();
+const hoursAgo = (h: number) => new Date(now.getTime() - h * 60 * 60 * 1000);
 
 async function seed() {
 	console.log('Seeding Stacks database...');
 
-	await db
-		.insert(user)
-		.values({
+	// Community Builders ("Public Stacks")
+	const seedUsers = [
+		{
 			id: 'user_founder',
 			name: 'Stephen',
 			username: 'oslo',
@@ -30,13 +31,70 @@ async function seed() {
 				compositor: 'Hyprland / Wayland',
 				hosts: ['Acer Laptop', 'Synology DS218+ NAS', 'Oracle ARM VM']
 			}),
-			stackVisibility: 'public',
-			role: 'admin',
-			trustScore: 100,
-			createdAt: now,
-			updatedAt: now
-		})
-		.onConflictDoNothing();
+			stackVisibility: 'public' as const,
+			role: 'admin' as const,
+			trustScore: 100
+		},
+		{
+			id: 'user_mira',
+			name: 'Mira Chen',
+			username: 'mira',
+			email: 'mira@stacksapp.dev',
+			emailVerified: true,
+			bio: 'Local inference tinkerer & Wayland purist. Running quantized LLMs across a 3-node home cluster.',
+			hardwareProfile: JSON.stringify({
+				os: 'CachyOS',
+				gpu: 'RTX 4090 + Mac Studio M2',
+				focus: 'Local AI & Rust CLI tools'
+			}),
+			stackVisibility: 'public' as const,
+			role: 'user' as const,
+			trustScore: 64
+		},
+		{
+			id: 'user_kade',
+			name: 'Kade Mercer',
+			username: 'kade',
+			email: 'kade@stacksapp.dev',
+			emailVerified: true,
+			bio: 'Self-hosting everything since 2019. Zero-bloat Docker stacks, WireGuard meshes, and automated media.',
+			hardwareProfile: JSON.stringify({
+				os: 'Debian 12',
+				hosts: ['Mini PC N100', 'Unraid 48TB'],
+				network: 'Tailscale + Caddy'
+			}),
+			stackVisibility: 'public' as const,
+			role: 'user' as const,
+			trustScore: 52
+		},
+		{
+			id: 'user_vex',
+			name: 'Vex',
+			username: 'vex',
+			email: 'vex@stacksapp.dev',
+			emailVerified: true,
+			bio: 'Security researcher, reverse engineering nerd, and allergic to Electron apps.',
+			hardwareProfile: JSON.stringify({
+				os: 'Arch Linux',
+				wm: 'Hyprland',
+				laptop: 'ThinkPad X1 Carbon'
+			}),
+			stackVisibility: 'public' as const,
+			role: 'user' as const,
+			trustScore: 47
+		}
+	];
+
+	for (const u of seedUsers) {
+		await db
+			.insert(user)
+			.values({
+				...u,
+				createdAt: hoursAgo(72),
+				updatedAt: now
+			})
+			.onConflictDoNothing();
+	}
 
 	const seedSubstacks = [
 		{
@@ -84,7 +142,7 @@ async function seed() {
 				...sub,
 				isOfficial: true,
 				createdById: 'user_founder',
-				createdAt: now
+				createdAt: hoursAgo(72)
 			})
 			.onConflictDoNothing();
 	}
@@ -116,7 +174,8 @@ async function seed() {
 			recommendCount: 18,
 			visibilityCount: 7,
 			loveCount: 24,
-			commentCount: 1
+			commentCount: 2,
+			createdAt: hoursAgo(20)
 		},
 		{
 			id: 'proj_traefik',
@@ -131,7 +190,7 @@ async function seed() {
 			creatorUrl: 'https://github.com/traefik',
 			feedSource: 'people' as const,
 			substackId: 'sub_homelab',
-			submittedById: 'user_founder',
+			submittedById: 'user_kade',
 			license: 'MIT',
 			tags: JSON.stringify(['reverse-proxy', 'docker', 'go', 'self-hosted']),
 			platforms: JSON.stringify(['linux', 'docker']),
@@ -140,7 +199,8 @@ async function seed() {
 			recommendCount: 11,
 			visibilityCount: 5,
 			loveCount: 10,
-			commentCount: 0
+			commentCount: 0,
+			createdAt: hoursAgo(32)
 		},
 		{
 			id: 'proj_authelia',
@@ -155,7 +215,7 @@ async function seed() {
 			creatorUrl: 'https://github.com/authelia',
 			feedSource: 'people' as const,
 			substackId: 'sub_homelab',
-			submittedById: 'user_founder',
+			submittedById: 'user_vex',
 			license: 'Apache-2.0',
 			tags: JSON.stringify(['sso', 'security', 'self-hosted', 'passkeys']),
 			platforms: JSON.stringify(['linux', 'docker']),
@@ -167,7 +227,8 @@ async function seed() {
 			recommendCount: 14,
 			visibilityCount: 9,
 			loveCount: 16,
-			commentCount: 0
+			commentCount: 1,
+			createdAt: hoursAgo(18)
 		},
 		{
 			id: 'proj_authentik',
@@ -182,7 +243,7 @@ async function seed() {
 			creatorUrl: 'https://github.com/goauthentik',
 			feedSource: 'people' as const,
 			substackId: 'sub_homelab',
-			submittedById: 'user_founder',
+			submittedById: 'user_kade',
 			license: 'MIT',
 			tags: JSON.stringify(['sso', 'oidc', 'identity', 'self-hosted']),
 			platforms: JSON.stringify(['linux', 'docker']),
@@ -191,7 +252,8 @@ async function seed() {
 			recommendCount: 10,
 			visibilityCount: 6,
 			loveCount: 12,
-			commentCount: 0
+			commentCount: 0,
+			createdAt: hoursAgo(40)
 		},
 		{
 			id: 'proj_omarchy',
@@ -215,7 +277,8 @@ async function seed() {
 			recommendCount: 22,
 			visibilityCount: 19,
 			loveCount: 31,
-			commentCount: 0
+			commentCount: 1,
+			createdAt: hoursAgo(6)
 		},
 		{
 			id: 'proj_cachyos',
@@ -230,7 +293,7 @@ async function seed() {
 			creatorUrl: 'https://github.com/CachyOS',
 			feedSource: 'people' as const,
 			substackId: 'sub_distros',
-			submittedById: 'user_founder',
+			submittedById: 'user_mira',
 			license: 'GPL-3.0',
 			tags: JSON.stringify(['arch', 'distro', 'kernel', 'performance']),
 			platforms: JSON.stringify(['linux']),
@@ -239,7 +302,8 @@ async function seed() {
 			recommendCount: 15,
 			visibilityCount: 12,
 			loveCount: 18,
-			commentCount: 0
+			commentCount: 0,
+			createdAt: hoursAgo(14)
 		},
 		{
 			id: 'proj_llamacpp',
@@ -254,7 +318,7 @@ async function seed() {
 			creatorUrl: 'https://github.com/ggml-org',
 			feedSource: 'people' as const,
 			substackId: 'sub_agents',
-			submittedById: 'user_founder',
+			submittedById: 'user_mira',
 			license: 'MIT',
 			tags: JSON.stringify(['local-ai', 'inference', 'cpp', 'gguf']),
 			platforms: JSON.stringify(['linux', 'macos', 'windows', 'docker']),
@@ -263,7 +327,8 @@ async function seed() {
 			recommendCount: 27,
 			visibilityCount: 16,
 			loveCount: 34,
-			commentCount: 0
+			commentCount: 1,
+			createdAt: hoursAgo(4)
 		},
 		{
 			id: 'proj_exo',
@@ -287,7 +352,8 @@ async function seed() {
 			recommendCount: 12,
 			visibilityCount: 21,
 			loveCount: 15,
-			commentCount: 0
+			commentCount: 1,
+			createdAt: hoursAgo(2)
 		},
 		{
 			id: 'proj_beszel',
@@ -314,7 +380,8 @@ async function seed() {
 			recommendCount: 19,
 			visibilityCount: 14,
 			loveCount: 20,
-			commentCount: 0
+			commentCount: 1,
+			createdAt: hoursAgo(9)
 		}
 	];
 
@@ -323,13 +390,11 @@ async function seed() {
 			.insert(projects)
 			.values({
 				...proj,
-				createdAt: now,
 				updatedAt: now
 			})
 			.onConflictDoNothing();
 	}
 
-	// Seed Alternatives
 	const seedAlts = [
 		{
 			id: 'alt_caddy_traefik',
@@ -384,11 +449,10 @@ async function seed() {
 	for (const alt of seedAlts) {
 		await db
 			.insert(projectAlternatives)
-			.values({ ...alt, createdAt: now })
+			.values({ ...alt, createdAt: hoursAgo(24) })
 			.onConflictDoNothing();
 	}
 
-	// Seed a Fork relationship (demonstrating Fork Intelligence)
 	await db
 		.insert(projectForks)
 		.values({
@@ -398,11 +462,10 @@ async function seed() {
 			forkType: 'variant',
 			summary:
 				'Opinionated Arch + Hyprland developer workstation variant focused on cohesive theming and keyboard speed.',
-			createdAt: now
+			createdAt: hoursAgo(24)
 		})
 		.onConflictDoNothing();
 
-	// Seed Purpose-Built Stack
 	await db
 		.insert(stacks)
 		.values({
@@ -424,8 +487,8 @@ async function seed() {
 			recommendCount: 16,
 			visibilityCount: 11,
 			loveCount: 19,
-			usedInLabsCount: 1,
-			createdAt: now,
+			usedInLabsCount: 3,
+			createdAt: hoursAgo(30),
 			updatedAt: now
 		})
 		.onConflictDoNothing();
@@ -461,33 +524,143 @@ async function seed() {
 		await db.insert(stackItems).values(item).onConflictDoNothing();
 	}
 
-	await db
-		.insert(userStackEntries)
-		.values({
+	const seedUserEntries = [
+		{
 			id: 'use_1',
 			userId: 'user_founder',
 			stackId: 'stack_selfhost_baseline',
-			usageStatus: 'running',
+			projectId: null,
+			usageStatus: 'running' as const,
 			notes: 'Running on Synology DS218+ behind Tailscale and Caddy.',
-			hardwareContext: 'Synology DS218+ (10 GB RAM)',
-			createdAt: now,
-			updatedAt: now
-		})
-		.onConflictDoNothing();
+			hardwareContext: 'Synology DS218+ (10 GB RAM)'
+		},
+		{
+			id: 'use_2',
+			userId: 'user_founder',
+			stackId: null,
+			projectId: 'proj_omarchy',
+			usageStatus: 'running' as const,
+			notes: 'Daily driver laptop workstation.',
+			hardwareContext: 'Acer Laptop'
+		},
+		{
+			id: 'use_3',
+			userId: 'user_mira',
+			stackId: null,
+			projectId: 'proj_llamacpp',
+			usageStatus: 'running' as const,
+			notes: 'Primary inference backend for local coding agents.',
+			hardwareContext: 'RTX 4090'
+		},
+		{
+			id: 'use_4',
+			userId: 'user_mira',
+			stackId: null,
+			projectId: 'proj_exo',
+			usageStatus: 'trying' as const,
+			notes: 'Testing 70B Q4 split across workstation + Mac Studio.',
+			hardwareContext: '3-node LAN'
+		},
+		{
+			id: 'use_5',
+			userId: 'user_kade',
+			stackId: 'stack_selfhost_baseline',
+			projectId: null,
+			usageStatus: 'running' as const,
+			notes: 'Swapped Nginx Proxy Manager for Caddy + Authelia and never looked back.',
+			hardwareContext: 'N100 Mini PC'
+		},
+		{
+			id: 'use_6',
+			userId: 'user_vex',
+			stackId: null,
+			projectId: 'proj_beszel',
+			usageStatus: 'running' as const,
+			notes: 'Finally killed my bloated Grafana/Prometheus VM for home boxes.',
+			hardwareContext: 'Micro VPS'
+		}
+	];
 
-	await db
-		.insert(comments)
-		.values({
+	for (const entry of seedUserEntries) {
+		await db
+			.insert(userStackEntries)
+			.values({
+				...entry,
+				createdAt: hoursAgo(20),
+				updatedAt: now
+			})
+			.onConflictDoNothing();
+	}
+
+	const seedComments = [
+		{
 			id: 'cmt_seed_1',
-			targetType: 'project',
+			targetType: 'project' as const,
 			targetId: 'proj_caddy',
 			authorId: 'user_founder',
 			body: 'Running Caddy on a Synology DS218+ serving *.home:4443 behind Authelia SSO. Zero drama and practically invisible RAM usage.',
-			status: 'active',
-			createdAt: now,
-			updatedAt: now
-		})
-		.onConflictDoNothing();
+			createdAt: hoursAgo(12)
+		},
+		{
+			id: 'cmt_seed_2',
+			targetType: 'project' as const,
+			targetId: 'proj_caddy',
+			authorId: 'user_kade',
+			body: 'The Caddyfile alone saves hours. Anyone still hand-writing 120-line Nginx SSL blocks for a homelab is doing it on hard mode.',
+			createdAt: hoursAgo(5)
+		},
+		{
+			id: 'cmt_seed_3',
+			targetType: 'project' as const,
+			targetId: 'proj_llamacpp',
+			authorId: 'user_mira',
+			body: 'Vulkan backend on Linux has gotten shockingly fast lately. Still the sharpest tool in the local AI shed.',
+			createdAt: hoursAgo(3)
+		},
+		{
+			id: 'cmt_seed_4',
+			targetType: 'project' as const,
+			targetId: 'proj_exo',
+			authorId: 'user_mira',
+			body: 'Pooling an old MacBook + Linux desktop over 2.5GbE actually works way better than expected for big models.',
+			createdAt: hoursAgo(1)
+		},
+		{
+			id: 'cmt_seed_5',
+			targetType: 'project' as const,
+			targetId: 'proj_beszel',
+			authorId: 'user_vex',
+			body: 'Replaced a 1.4 GB Prometheus/Grafana stack with a 12 MB Go binary. Instant favorite.',
+			createdAt: hoursAgo(4)
+		},
+		{
+			id: 'cmt_seed_6',
+			targetType: 'project' as const,
+			targetId: 'proj_omarchy',
+			authorId: 'user_vex',
+			body: 'Best out-of-the-box Hyprland setup I have seen. Saves two weekends of dotfile bikeshedding.',
+			createdAt: hoursAgo(2)
+		},
+		{
+			id: 'cmt_seed_7',
+			targetType: 'project' as const,
+			targetId: 'proj_authelia',
+			authorId: 'user_kade',
+			body: 'Passkeys + forward_auth in ~40 MB RAM. Authentik is cool if you want a big UI, but Authelia is unbeatable on a NAS.',
+			createdAt: hoursAgo(7)
+		}
+	];
+
+	for (const c of seedComments) {
+		await db
+			.insert(comments)
+			.values({
+				...c,
+				status: 'active',
+				updatedAt: c.createdAt
+			})
+			.onConflictDoNothing();
+	}
 
 	console.log('Seed complete.');
 }
