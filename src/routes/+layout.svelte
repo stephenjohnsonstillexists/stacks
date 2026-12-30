@@ -132,9 +132,9 @@
 	{/if}
 
 	{#if showPermanentRail}
-		<div class="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]">
-			<main class="min-w-0 px-4 py-4 sm:px-6">
-				<div class="mx-auto max-w-4xl">
+		<div class="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+			<main class="min-w-0 px-5 py-5 sm:px-10">
+				<div class="mx-auto max-w-[620px]">
 					{@render children()}
 				</div>
 			</main>
@@ -178,7 +178,7 @@
 			</aside>
 		</div>
 	{:else}
-		<main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6">
+		<main class="mx-auto w-full max-w-[620px] flex-1 px-5 py-6 sm:px-8">
 			{@render children()}
 		</main>
 	{/if}

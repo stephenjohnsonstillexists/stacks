@@ -68,8 +68,8 @@
 	{/if}
 
 	<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
-	<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
-		<nav aria-label="Sort posts" class="flex items-center gap-4 text-xs">
+	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+		<nav aria-label="Sort posts" class="flex items-center gap-3.5 text-xs">
 			<a
 				href={buildUrl({ sort: 'rising' })}
 				class="border-b-2 pb-2 -mb-[9px] transition-colors {data.sort === 'rising'
@@ -104,26 +104,26 @@
 			</a>
 		</nav>
 
-		<div class="ml-auto flex flex-wrap items-center gap-2">
-			<div class="w-44 sm:w-52">
+		<div class="ml-auto flex flex-wrap items-center gap-1.5">
+			<div class="w-36 sm:w-44">
 				<label for="global-search" class="sr-only">Search projects and tags</label>
 				<input
 					bind:this={searchInput}
 					id="global-search"
 					type="search"
 					bind:value={searchQuery}
-					placeholder="Search tools... (/)"
+					placeholder="Search... (/)"
 					class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
 				/>
 			</div>
 
-			<div class="flex items-center gap-1.5 text-xs">
-				<label for="feed-source-select" class="text-[11px] text-[var(--text-muted)]">Feed</label>
+			<div class="flex items-center gap-1 text-xs">
+				<label for="feed-source-select" class="sr-only">Feed</label>
 				<select
 					id="feed-source-select"
 					value={data.feed}
 					onchange={(e) => goto(buildUrl({ feed: e.currentTarget.value }))}
-					class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
 				>
 					<option value="people">Users</option>
 					<option value="ai">AI</option>

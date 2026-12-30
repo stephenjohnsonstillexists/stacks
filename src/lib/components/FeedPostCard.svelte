@@ -149,7 +149,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <article
 	onclick={handleCardClick}
-	class="group cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
+	class="group cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 transition-colors hover:border-[var(--border-strong)]"
 >
 	<div class="flex items-stretch gap-3">
 		<!-- X-Style Left Profile Picture Gutter + Tool-First Body -->
@@ -254,9 +254,9 @@
 
 					<a
 						href={categoryHref}
-						class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-1.5 py-0 text-[10px] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)]"
+						class="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
 					>
-						{project.substackName}
+						&middot; {project.substackName}
 					</a>
 				</div>
 
@@ -348,7 +348,7 @@
 						type="text"
 						bind:value={replyText}
 						placeholder={isSignedIn ? 'Post a reply...' : 'Sign in to reply...'}
-						class="min-w-0 flex-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-1 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+						class="min-w-0 flex-1 rounded-full bg-[var(--bg-base)]/70 px-3 py-1 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:bg-[var(--bg-base)] focus:ring-1 focus:ring-[var(--accent)] focus:outline-none"
 					/>
 
 					{#if replyText.trim()}
