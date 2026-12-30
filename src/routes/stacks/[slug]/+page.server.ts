@@ -22,6 +22,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		? await db.select().from(substacks).where(eq(substacks.id, stack.substackId)).limit(1)
 		: [null];
 
+	const [forkedFrom] = stack.forkedFromStackId
+		? await db
+				.select({ slug: stacks.slug, name: stacks.name })
+				.from(stacks)
+				.where(eq(stacks.id, stack.forkedFromStackId))
+				.limit(1)
+		: [null];
+
 	const components = await db
 		.select({
 			id: stackItems.id,
@@ -32,7 +40,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			projectName: projects.name,
 			projectTagline: projects.tagline,
 			projectSourceUrl: projects.sourceUrl,
-			projectCreatorName: projects.creatorName
+			projectCreatorName: projects.creatorName,
+			projectPlatforms: projects.platforms
 		})
 		.from(stackItems)
 		.innerJoin(projects, eq(stackItems.projectId, projects.id))
@@ -46,7 +55,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	return {
 		stack,
 		substack,
-		components,
+		forkedFrom,
+		components: components.map((c) => ({
+			...c,
+			projectPlatforms: JSON.parse(c.projectPlatforms) as string[]
+		})),
 		comments: stackComments,
 		activeSignals: userSignals[`stack:${stack.id}`] ?? [],
 		myStackStatus: userStackMap[`stack:${stack.id}`] ?? null

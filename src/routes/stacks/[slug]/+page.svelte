@@ -2,148 +2,223 @@
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import CommentSection from '$lib/components/CommentSection.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
+	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let installModalOpen = $state(false);
+
+	let uniquePlatforms = $derived.by(() => {
+		const set = new Set<string>();
+		for (const c of data.components) {
+			for (const p of c.projectPlatforms) set.add(p.toLowerCase());
+		}
+		return [...set];
+	});
+
+	function handleWindowKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && installModalOpen) {
+			installModalOpen = false;
+		}
+	}
 </script>
 
-<div class="mb-6 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-	<a href="/" class="hover:text-[var(--text-primary)]">Discover</a>
-	<span>/</span>
-	<span>Stacks</span>
-	<span>/</span>
-	<span class="text-[var(--text-secondary)]">{data.stack.name}</span>
+<svelte:window onkeydown={handleWindowKeydown} />
+
+<div class="mb-3 flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+	<div class="flex items-center gap-2">
+		<a href="/" class="hover:text-[var(--text-primary)]">&lt;- Back</a>
+		<span>&middot;</span>
+		<span>Stacks</span>
+		{#if data.substack}
+			<span>&middot;</span>
+			<a href="/?substack={data.substack.slug}" class="hover:text-[var(--text-primary)]">
+				{data.substack.name}
+			</a>
+		{/if}
+	</div>
+	<a
+		href="/stacks/new"
+		class="text-[11px] font-medium text-[var(--accent)] hover:underline"
+	>
+		+ New Stack
+	</a>
 </div>
 
-<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-	<div class="space-y-6 lg:col-span-2">
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<div class="flex items-stretch gap-5">
-				<div class="min-w-0 flex-1">
-					<div class="flex flex-wrap items-center gap-2">
-						<h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-							{data.stack.name}
-						</h1>
-						<span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium uppercase text-indigo-300">
-							{data.stack.tier} Stack
-						</span>
-						{#if data.substack}
-							<a
-								href="/?substack={data.substack.slug}"
-								class="rounded border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-							>
-								{data.substack.name}
-							</a>
-						{/if}
-					</div>
-
-					<p class="mt-2 text-sm text-[var(--text-secondary)]">{data.stack.purpose}</p>
-					<p class="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
-						{data.stack.description}
-					</p>
-
-					<div class="mt-5 flex flex-wrap items-center justify-end gap-4 border-t border-[var(--border-subtle)] pt-4">
-						<AddToStackButton
-							targetType="stack"
-							targetId={data.stack.id}
-							initialStatus={data.myStackStatus}
-							isSignedIn={Boolean(data.user)}
-						/>
-					</div>
-				</div>
-
-				<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-4">
-					<SignalBar
-						targetType="stack"
-						targetId={data.stack.id}
-						initialCounts={{
-							recommendCount: data.stack.recommendCount,
-							visibilityCount: data.stack.visibilityCount,
-							loveCount: data.stack.loveCount
-						}}
-						initialActive={data.activeSignals}
-						isSignedIn={Boolean(data.user)}
-					/>
-				</div>
+<article class="min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
+	<!-- Header -->
+	<div class="flex flex-wrap items-start justify-between gap-3">
+		<div class="min-w-0 flex-1">
+			<div class="flex flex-wrap items-center gap-2">
+				<h1 class="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+					{data.stack.name}
+				</h1>
+				<span class="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--accent)]">
+					{data.stack.tier}
+				</span>
 			</div>
-		</section>
 
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Components ({data.components.length})
-			</h2>
-			<div class="space-y-3">
-				{#each data.components as comp}
-					<div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
-						<div class="flex flex-wrap items-start justify-between gap-2">
-							<div>
-								<span class="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-indigo-300">
-									{comp.role}
-								</span>
-								<h3 class="mt-2 text-base font-semibold">
-									<a
-										href="/projects/{comp.projectSlug}"
-										class="text-[var(--text-primary)] hover:text-[var(--accent)]"
-									>
-										{comp.projectName}
-									</a>
-								</h3>
-								<p class="mt-1 text-xs text-[var(--text-secondary)]">{comp.projectTagline}</p>
-							</div>
+			{#if data.forkedFrom}
+				<p class="mt-0.5 text-[11px] text-[var(--text-muted)]">
+					Forked from
+					<a href="/stacks/{data.forkedFrom.slug}" class="text-[var(--accent)] hover:underline">
+						{data.forkedFrom.name}
+					</a>
+				</p>
+			{/if}
+		</div>
 
+		<div class="flex flex-wrap items-center gap-1.5">
+			{#if data.stack.installCompose || data.stack.installGuide}
+				<button
+					type="button"
+					onclick={() => (installModalOpen = true)}
+					class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+				>
+					Install Guidance
+				</button>
+			{/if}
+
+			<a
+				href="/stacks/new?fork={data.stack.slug}"
+				class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+			>
+				Fork Stack
+			</a>
+
+			<AddToStackButton
+				targetType="stack"
+				targetId={data.stack.id}
+				initialStatus={data.myStackStatus}
+				isSignedIn={Boolean(data.user)}
+				iconOnly
+			/>
+		</div>
+	</div>
+
+	<p class="mt-2 text-sm leading-snug text-[var(--text-primary)]">{data.stack.purpose}</p>
+	{#if data.stack.description && data.stack.description !== data.stack.purpose}
+		<p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+			{data.stack.description}
+		</p>
+	{/if}
+
+	<div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--text-muted)]">
+		{#if uniquePlatforms.length > 0}
+			<PlatformIcons platforms={uniquePlatforms} size="md" />
+			<span>&middot;</span>
+		{/if}
+		<span class="font-mono">{data.components.length} tools</span>
+		<span>&middot;</span>
+		<span class="font-mono">{data.stack.usedInLabsCount} labs</span>
+	</div>
+
+	<!-- Components List -->
+	<div class="mt-3.5 border-t border-[var(--border-subtle)] pt-3">
+		<h2 class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+			Components
+		</h2>
+		<div class="divide-y divide-[var(--border-subtle)] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)]">
+			{#each data.components as comp}
+				<div class="flex items-start justify-between gap-3 px-3 py-2">
+					<div class="min-w-0 flex-1">
+						<div class="flex flex-wrap items-center gap-1.5">
 							<a
-								href={comp.projectSourceUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:border-[var(--accent)]"
+								href="/projects/{comp.projectSlug}"
+								class="text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
 							>
-								Source -&gt;
+								{comp.projectName}
 							</a>
+							<span class="rounded bg-[var(--bg-elevated)] px-1.5 py-0 text-[10px] text-[var(--text-secondary)]">
+								{comp.role}
+							</span>
 						</div>
-						{#if comp.notes}
-							<p class="mt-2.5 text-xs text-[var(--text-muted)]">
-								Stack note: <span class="text-[var(--text-secondary)]">{comp.notes}</span>
-							</p>
-						{/if}
+						<p class="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
+							{comp.projectTagline}
+						</p>
 					</div>
-				{/each}
-			</div>
-		</section>
+					<a
+						href={comp.projectSourceUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="shrink-0 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+					>
+						Source -&gt;
+					</a>
+				</div>
+			{/each}
+		</div>
+	</div>
 
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Auditable Deployment Artifacts
-			</h2>
+	<!-- Engagement Strip -->
+	<div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border-subtle)] py-2">
+		<div class="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+			<span class="font-mono text-[11px] text-[var(--text-muted)]">
+				{data.comments.length} {data.comments.length === 1 ? 'reply' : 'replies'}
+			</span>
+			<SignalBar
+				targetType="stack"
+				targetId={data.stack.id}
+				initialCounts={{
+					recommendCount: data.stack.recommendCount,
+					visibilityCount: data.stack.visibilityCount,
+					loveCount: data.stack.loveCount
+				}}
+				initialActive={data.activeSignals}
+				isSignedIn={Boolean(data.user)}
+				orientation="horizontal"
+				compact
+			/>
+		</div>
+	</div>
+
+	<!-- Unified Comments -->
+	<CommentSection
+		targetType="stack"
+		targetId={data.stack.id}
+		initialComments={data.comments}
+		isSignedIn={Boolean(data.user)}
+		currentUserName={data.user?.name ?? null}
+	/>
+</article>
+
+{#if installModalOpen}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+		<button
+			type="button"
+			aria-label="Close Install Guidance backdrop"
+			onclick={() => (installModalOpen = false)}
+			class="fixed inset-0 cursor-default"
+		></button>
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Install Guidance for {data.stack.name}"
+			class="relative z-10 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-2xl"
+		>
+			<div class="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+				<div>
+					<h2 class="text-sm font-semibold text-[var(--text-primary)]">
+						Install Guidance: {data.stack.name}
+					</h2>
+					<p class="mt-0.5 text-[11px] text-[var(--text-muted)]">
+						Auditable Compose &amp; setup steps. Always inspect before running.
+					</p>
+				</div>
+				<button
+					type="button"
+					onclick={() => (installModalOpen = false)}
+					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+				>
+					Close
+				</button>
+			</div>
+
 			<InstallTabs
 				recommended={data.stack.installCompose}
 				manual={data.stack.installGuide}
 			/>
-		</section>
-
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<CommentSection
-				targetType="stack"
-				targetId={data.stack.id}
-				initialComments={data.comments}
-				isSignedIn={Boolean(data.user)}
-			/>
-		</section>
+		</div>
 	</div>
-
-	<aside class="space-y-6">
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-			<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Adoption &amp; Hardware
-			</h2>
-			<p class="mt-3 text-sm font-medium text-[var(--text-primary)]">
-				Used in {data.stack.usedInLabsCount} public Stack{data.stack.usedInLabsCount === 1 ? '' : 's'}
-			</p>
-			{#if data.stack.hardwareNotes}
-				<p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-					{data.stack.hardwareNotes}
-				</p>
-			{/if}
-		</section>
-	</aside>
-</div>
+{/if}

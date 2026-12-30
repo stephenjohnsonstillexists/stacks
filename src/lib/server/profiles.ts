@@ -17,6 +17,7 @@ export interface ProfileEntryProject {
 	name: string;
 	tagline: string;
 	sourceUrl: string;
+	platforms: string[];
 	usageStatus: 'running' | 'trying' | 'saved' | 'retired';
 	notes: string | null;
 	hardwareContext: string | null;
@@ -60,6 +61,7 @@ export async function getUserStackEntriesDetailed(
 			name: projects.name,
 			tagline: projects.tagline,
 			sourceUrl: projects.sourceUrl,
+			platforms: projects.platforms,
 			usageStatus: userStackEntries.usageStatus,
 			notes: userStackEntries.notes,
 			hardwareContext: userStackEntries.hardwareContext
@@ -86,7 +88,13 @@ export async function getUserStackEntriesDetailed(
 		.where(and(eq(userStackEntries.userId, userId), eq(stacks.status, 'active')))
 		.orderBy(desc(userStackEntries.updatedAt));
 
-	return { projects: projectRows, stacks: stackRows };
+	return {
+		projects: projectRows.map((r) => ({
+			...r,
+			platforms: JSON.parse(r.platforms) as string[]
+		})),
+		stacks: stackRows
+	};
 }
 
 export async function getProfileByUsername(

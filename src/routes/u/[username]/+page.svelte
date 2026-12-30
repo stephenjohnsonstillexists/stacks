@@ -1,9 +1,29 @@
 <script lang="ts">
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	let copiedShare = $state(false);
+
+	let profilePlatforms = $derived.by(() => {
+		const set = new Set<string>();
+		for (const p of data.profile.projects) {
+			for (const pl of p.platforms) set.add(pl.toLowerCase());
+		}
+		return [...set];
+	});
+
+	async function copyShareLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+			copiedShare = true;
+			setTimeout(() => (copiedShare = false), 2000);
+		} catch {
+			// ignore clipboard errors on non-HTTPS LAN origins
+		}
+	}
 
 	let parsedHardware = $derived.by(() => {
 		const raw = data.profile.user.hardwareProfile;
@@ -57,15 +77,41 @@
 			</div>
 		</div>
 
-		{#if data.isOwner}
-			<a
-				href="/my-stack"
-				class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+		<div class="flex flex-wrap items-center gap-1.5">
+			<button
+				type="button"
+				onclick={copyShareLink}
+				class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer"
 			>
-				Edit My Stack
-			</a>
-		{/if}
+				{copiedShare ? 'Link Copied!' : 'Share Stack'}
+			</button>
+
+			{#if data.isOwner}
+				<a
+					href="/stacks/new"
+					class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+				>
+					+ New Stack
+				</a>
+				<a
+					href="/my-stack"
+					class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+				>
+					Edit My Stack
+				</a>
+			{/if}
+		</div>
 	</div>
+
+	{#if profilePlatforms.length > 0}
+		<div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+			<span class="text-[11px] text-[var(--text-muted)]">Runs on:</span>
+			<PlatformIcons platforms={profilePlatforms} size="md" />
+			<span class="ml-auto font-mono text-[11px] text-[var(--text-muted)]">
+				{data.profile.projects.length} tools &middot; {data.profile.stacks.length} stacks
+			</span>
+		</div>
+	{/if}
 
 	{#if parsedHardware && parsedHardware.length > 0}
 		<div class="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-4">
