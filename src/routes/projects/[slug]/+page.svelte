@@ -3,6 +3,7 @@
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import CommentSection from '$lib/components/CommentSection.svelte';
 	import InstallTabs from '$lib/components/InstallTabs.svelte';
+	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { PageData } from './$types';
 
@@ -149,10 +150,10 @@
 			</p>
 		{/if}
 
-		<!-- Compact Inline Context: Hardware, Platforms, Tags, Alternatives, Forks, Stacks -->
-		<div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-muted)]">
+		<!-- Compact Inline Context: Platforms (icons), Hardware, Tags -->
+		<div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--text-muted)]">
 			{#if data.project.platforms.length > 0}
-				<span class="font-mono text-[var(--text-secondary)]">{data.project.platforms.join(' / ')}</span>
+				<PlatformIcons platforms={data.project.platforms} />
 			{/if}
 			{#if data.project.hardwareNotes}
 				<span>&middot; {data.project.hardwareNotes}</span>
