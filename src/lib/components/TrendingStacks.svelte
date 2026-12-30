@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { SignalType } from '$lib/server/signals';
 	import {
 		RANKING_METRICS,
@@ -23,11 +22,11 @@
 
 	interface Props {
 		initialStacks: RankedStack[];
-		userSignals: Record<string, SignalType[]>;
-		isSignedIn: boolean;
+		userSignals?: Record<string, SignalType[]>;
+		isSignedIn?: boolean;
 	}
 
-	let { initialStacks, userSignals, isSignedIn }: Props = $props();
+	let { initialStacks }: Props = $props();
 
 	let metric = $state<RankingMetric>('trending');
 	let windowRange = $state<TimeWindow>('all');
@@ -54,100 +53,80 @@
 	}
 </script>
 
-<section
-	id="stacks"
-	class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
->
+<section id="stacks" class="pb-4 border-b border-[var(--border-subtle)]">
 	<div class="flex items-center justify-between gap-2">
-		<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-			Top Ranked Stacks
+		<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+			Ranked Stacks
 		</h2>
 		{#if loading}
-			<span class="text-[10px] text-[var(--text-muted)]">Updating...</span>
+			<span class="text-[10px] text-[var(--text-muted)]">...</span>
 		{/if}
 	</div>
 
-	<!-- Metric & Timeframe Dropdowns -->
+	<!-- Compact Metric & Timeframe Dropdowns -->
 	<div class="mt-2 grid grid-cols-2 gap-1.5">
-		<div>
-			<label for="stacks-metric" class="sr-only">Sort stacks by</label>
-			<select
-				id="stacks-metric"
-				value={metric}
-				onchange={(e) => refreshRankings(e.currentTarget.value as RankingMetric, windowRange)}
-				class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-1 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
-			>
-				{#each RANKING_METRICS as m}
-					<option value={m.value}>{m.label}</option>
-				{/each}
-			</select>
-		</div>
+		<label for="stacks-metric" class="sr-only">Sort stacks by</label>
+		<select
+			id="stacks-metric"
+			value={metric}
+			onchange={(e) => refreshRankings(e.currentTarget.value as RankingMetric, windowRange)}
+			class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+		>
+			{#each RANKING_METRICS as m}
+				<option value={m.value}>{m.label}</option>
+			{/each}
+		</select>
 
-		<div>
-			<label for="stacks-window" class="sr-only">Time interval</label>
-			<select
-				id="stacks-window"
-				value={windowRange}
-				onchange={(e) => refreshRankings(metric, e.currentTarget.value as TimeWindow)}
-				class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-1 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
-			>
-				{#each TIME_WINDOWS as w}
-					<option value={w.value}>{w.label}</option>
-				{/each}
-			</select>
-		</div>
+		<label for="stacks-window" class="sr-only">Time interval</label>
+		<select
+			id="stacks-window"
+			value={windowRange}
+			onchange={(e) => refreshRankings(metric, e.currentTarget.value as TimeWindow)}
+			class="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+		>
+			{#each TIME_WINDOWS as w}
+				<option value={w.value}>{w.label}</option>
+			{/each}
+		</select>
 	</div>
 
-	<div class="mt-2.5 divide-y divide-[var(--border-subtle)]">
+	<ol class="mt-2 divide-y divide-[var(--border-subtle)]/70">
 		{#if displayedStacks.length === 0}
-			<p class="py-2 text-xs text-[var(--text-muted)]">
-				No stacks in this window. Try a wider interval.
-			</p>
+			<li class="py-2 text-[11px] text-[var(--text-muted)]">
+				No stacks in this window.
+			</li>
 		{:else}
 			{#each displayedStacks as stack, index}
-				<div class="flex items-center justify-between gap-2.5 py-2 first:pt-1 last:pb-0">
-					<div class="min-w-0 flex-1">
-						<div class="flex items-center gap-1.5">
-							<span class="font-mono text-[11px] font-semibold text-[var(--accent)]">
-								#{index + 1}
+				<li class="py-1.5 first:pt-1 last:pb-0">
+					<a
+						href="/stacks/{stack.slug}"
+						class="group/rank flex items-baseline justify-between gap-2"
+					>
+						<span class="flex min-w-0 items-baseline gap-1.5">
+							<span class="w-4 shrink-0 font-mono text-[10px] font-semibold text-[var(--accent)]">
+								{index + 1}
 							</span>
-							<h3 class="truncate text-xs font-semibold">
-								<a
-									href="/stacks/{stack.slug}"
-									class="text-[var(--text-primary)] hover:text-[var(--accent)]"
-								>
-									{stack.name}
-								</a>
-							</h3>
-						</div>
-						<p class="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-secondary)]">
-							{stack.purpose}
-						</p>
-						<div class="mt-1 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-							<span class="uppercase text-[var(--accent)]">{stack.tier}</span>
-							<span>&middot;</span>
-							<span>{stack.downloadsCount.toLocaleString()} pulls</span>
-							<span>&middot;</span>
-							<span>{stack.usedInLabsCount} labs</span>
-						</div>
-					</div>
+							<span class="truncate text-xs font-medium text-[var(--text-primary)] group-hover/rank:text-[var(--accent)] transition-colors">
+								{stack.name}
+							</span>
+						</span>
+						<span class="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+							{stack.downloadsCount.toLocaleString()}
+						</span>
+					</a>
 
-					<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-2">
-						<SignalBar
-							targetType="stack"
-							targetId={stack.id}
-							initialCounts={{
-								recommendCount: stack.recommendCount,
-								visibilityCount: stack.visibilityCount,
-								loveCount: stack.loveCount
-							}}
-							initialActive={userSignals[`stack:${stack.id}`] ?? []}
-							{isSignedIn}
-							compact
-						/>
+					<div class="mt-0.5 flex items-center justify-between pl-5.5 text-[10px] text-[var(--text-muted)]">
+						<span class="truncate">
+							{stack.tier === 'official' ? 'Official' : 'Community'} &middot; {stack.usedInLabsCount} labs
+						</span>
+						<span class="shrink-0 inline-flex items-center gap-2 font-mono">
+							<span title="Recommend" style="color: var(--signal-recommend);">{stack.recommendCount}</span>
+							<span title="Highlight" style="color: var(--signal-visibility);">{stack.visibilityCount}</span>
+							<span title="Love" style="color: var(--signal-love);">{stack.loveCount}</span>
+						</span>
 					</div>
-				</div>
+				</li>
 			{/each}
 		{/if}
-	</div>
+	</ol>
 </section>

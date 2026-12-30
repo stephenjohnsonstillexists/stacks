@@ -79,9 +79,9 @@
 	</div>
 {/if}
 
-<!-- Main Social Feed + Community Pulse Sidebar -->
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-	<div class="space-y-2.5 lg:col-span-2">
+<!-- Main Social Feed + Permanent Flush Right Rail -->
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+	<div class="space-y-2.5 min-w-0">
 		<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
 			<nav aria-label="Sort posts" class="flex items-center gap-4 text-xs">
@@ -165,19 +165,19 @@
 		{/if}
 	</div>
 
-	<!-- Right Community Sidebar -->
-	<aside class="space-y-6 lg:border-l lg:border-[var(--border-subtle)] lg:pl-6">
-		<!-- Top Ranked Stacks (Metric + Time Interval Dropdowns) -->
+	<!-- Permanent Flush Right Rail (Sticky) -->
+	<aside class="space-y-5 lg:sticky lg:top-16 lg:self-start lg:border-l lg:border-[var(--border-subtle)] lg:pl-5">
+		<!-- Ranked Stacks (Permanent Fixture) -->
 		<TrendingStacks
 			initialStacks={data.stacks}
 			userSignals={data.userSignals}
 			isSignedIn={Boolean(data.user)}
 		/>
 
-		<!-- Latest Takes (Live Discussion Pulse) -->
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+		<!-- Latest Takes -->
+		<section class="pb-4 border-b border-[var(--border-subtle)]">
 			<div class="flex items-center justify-between">
-				<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+				<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
 					Latest Takes
 				</h2>
 				<span class="inline-flex items-center gap-1 text-[10px] text-emerald-400">
@@ -186,63 +186,48 @@
 				</span>
 			</div>
 
-			<div class="mt-4 space-y-3.5">
-				{#each data.latestTakes as take}
+			<div class="mt-2.5 space-y-2">
+				{#each data.latestTakes.slice(0, 4) as take}
 					<a
 						href="/projects/{take.projectSlug}"
-						class="block rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 transition-colors hover:border-[var(--border-strong)]"
+						class="block rounded-[var(--radius-sm)] px-2 py-1.5 -mx-2 transition-colors hover:bg-[var(--bg-surface)]"
 					>
-						<div class="flex items-center justify-between gap-2 text-[11px]">
-							<div class="flex items-center gap-1.5">
-								<AvatarBadge name={take.authorName} size="xs" />
-								<span class="font-medium text-[var(--text-primary)]">
-									{take.authorUsername ? `@${take.authorUsername}` : take.authorName}
-								</span>
-							</div>
-							<span class="text-[var(--text-muted)]">{timeAgo(take.createdAt)}</span>
+						<div class="flex items-center justify-between gap-2 text-[10px]">
+							<span class="font-medium text-[var(--text-primary)]">
+								{take.authorUsername ? `@${take.authorUsername}` : take.authorName}
+								<span class="font-normal text-[var(--text-muted)]">on {take.projectName}</span>
+							</span>
+							<span class="shrink-0 text-[var(--text-muted)]">{timeAgo(take.createdAt)}</span>
 						</div>
-						<p class="mt-1.5 line-clamp-2 text-xs text-[var(--text-secondary)]">
+						<p class="mt-0.5 line-clamp-2 text-[11px] text-[var(--text-secondary)]">
 							{take.body}
-						</p>
-						<p class="mt-1.5 text-[11px] font-medium text-[var(--accent)]">
-							on {take.projectName} -&gt;
 						</p>
 					</a>
 				{/each}
 			</div>
 		</section>
 
-		<!-- Active Builders (Public Stacks) -->
-		<section
-			id="my-stack"
-			class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-		>
+		<!-- Active Builders -->
+		<section id="my-stack">
 			<div class="flex items-center justify-between gap-2">
-				<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-					Active Builders
+				<h2 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+					Builders
 				</h2>
-				<a href="/people" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+				<a href="/people" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
 					All -&gt;
 				</a>
 			</div>
-			<div class="mt-4 space-y-3">
+			<div class="mt-2 space-y-1.5">
 				{#each data.publicLabs as lab}
 					<a
 						href={lab.username ? `/u/${lab.username}` : '/people'}
-						class="flex items-start gap-2.5 rounded-[var(--radius-sm)] p-1.5 -mx-1.5 transition-colors hover:bg-[var(--bg-base)]"
+						class="flex items-center gap-2 rounded-[var(--radius-sm)] px-1.5 py-1 -mx-1.5 transition-colors hover:bg-[var(--bg-surface)]"
 					>
-						<AvatarBadge name={lab.name} size="md" />
-						<div class="min-w-0 flex-1">
-							<div class="text-sm font-medium text-[var(--text-primary)]">
-								{lab.name}
-								{#if lab.username}
-									<span class="font-mono text-xs text-[var(--text-muted)]">@{lab.username}</span>
-								{/if}
-							</div>
-							{#if lab.bio}
-								<p class="mt-0.5 line-clamp-2 text-xs text-[var(--text-secondary)]">{lab.bio}</p>
-							{/if}
-						</div>
+						<AvatarBadge name={lab.name} size="xs" />
+						<span class="truncate text-xs font-medium text-[var(--text-primary)]">{lab.name}</span>
+						{#if lab.username}
+							<span class="font-mono text-[10px] text-[var(--text-muted)]">@{lab.username}</span>
+						{/if}
 					</a>
 				{/each}
 			</div>
