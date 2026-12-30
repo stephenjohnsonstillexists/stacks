@@ -15,6 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			id: user.id,
 			name: user.name,
 			username: user.username,
+			image: user.image,
 			bio: user.bio,
 			hardwareProfile: user.hardwareProfile,
 			stackVisibility: user.stackVisibility

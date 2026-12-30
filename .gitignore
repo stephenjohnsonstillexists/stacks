@@ -34,3 +34,6 @@ test-results/
 Thumbs.db
 *.log
 npm-debug.log*
+
+# User-uploaded avatars
+static/uploads/

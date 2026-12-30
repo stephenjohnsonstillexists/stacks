@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import type { UsageStatus } from '$lib/server/my-stack';
 	import type { StackVisibility } from '$lib/server/profiles';
 	import type { PageData } from './$types';
@@ -19,9 +20,35 @@
 	let stackVisibility = $derived(visibilityOverride ?? data.profileUser.stackVisibility);
 
 	let savingProfile = $state(false);
+	let uploadingAvatar = $state(false);
 	let profileMessage = $state('');
 	let profileError = $state('');
 	let busyEntryId = $state<string | null>(null);
+
+	async function handleAvatarUpload(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		uploadingAvatar = true;
+		profileError = '';
+		try {
+			const formData = new FormData();
+			formData.append('file', file);
+			const res = await fetch('/api/profile/avatar', { method: 'POST', body: formData });
+			const payload = await res.json();
+			if (!res.ok) {
+				profileError = payload.error ?? 'Could not upload avatar.';
+				return;
+			}
+			profileMessage = 'Avatar updated.';
+			await invalidateAll();
+		} catch {
+			profileError = 'Network error while uploading avatar.';
+		} finally {
+			uploadingAvatar = false;
+			input.value = '';
+		}
+	}
 
 	async function saveProfile(event: SubmitEvent) {
 		event.preventDefault();
@@ -119,6 +146,19 @@
 		</h2>
 
 		<form onsubmit={saveProfile} class="mt-4 space-y-4">
+			<div class="flex items-center gap-3">
+				<AvatarBadge name={name} image={data.profileUser.image} size="lg" />
+				<label class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer">
+					{uploadingAvatar ? 'Uploading...' : 'Change Photo'}
+					<input
+						type="file"
+						accept="image/jpeg,image/png,image/webp"
+						onchange={handleAvatarUpload}
+						class="sr-only"
+					/>
+				</label>
+			</div>
+
 			<div>
 				<label for="profile-name" class="block text-xs font-medium text-[var(--text-secondary)]">
 					Display Name

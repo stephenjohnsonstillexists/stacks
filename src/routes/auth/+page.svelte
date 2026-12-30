@@ -12,6 +12,40 @@
 	let username = $state('');
 	let submitting = $state(false);
 	let errorMessage = $state('');
+	let handleStatus = $state<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+	let handleTimer: ReturnType<typeof setTimeout> | null = null;
+
+	let cleanPreviewHandle = $derived(
+		username
+			.trim()
+			.toLowerCase()
+			.replace(/[^a-z0-9_-]/g, '')
+	);
+
+	function onHandleInput() {
+		if (handleTimer) clearTimeout(handleTimer);
+		const clean = cleanPreviewHandle;
+		if (!clean) {
+			handleStatus = 'idle';
+			return;
+		}
+		if (clean.length < 2) {
+			handleStatus = 'invalid';
+			return;
+		}
+		handleStatus = 'checking';
+		handleTimer = setTimeout(async () => {
+			try {
+				const res = await fetch(`/api/auth/check-handle?handle=${encodeURIComponent(clean)}`);
+				if (!res.ok) return;
+				const payload = await res.json();
+				if (!payload.valid) handleStatus = 'invalid';
+				else handleStatus = payload.available ? 'available' : 'taken';
+			} catch {
+				handleStatus = 'idle';
+			}
+		}, 250);
+	}
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -48,7 +82,7 @@
 			}
 
 			await invalidateAll();
-			await goto(data.next);
+			await goto(mode === 'signup' ? '/onboarding' : data.next);
 		} catch {
 			errorMessage = 'Something went wrong. Please try again.';
 		} finally {
@@ -113,17 +147,32 @@
 				</div>
 
 				<div>
-					<label for="auth-username" class="block text-xs font-medium text-[var(--text-secondary)]">
-						Handle (for your public Stack URL)
-					</label>
+					<div class="flex items-center justify-between gap-2">
+						<label for="auth-username" class="block text-xs font-medium text-[var(--text-secondary)]">
+							Handle (your Stack URL)
+						</label>
+						{#if handleStatus === 'available'}
+							<span class="text-[11px] font-medium text-emerald-400">Available</span>
+						{:else if handleStatus === 'taken'}
+							<span class="text-[11px] font-medium text-rose-400">Already taken</span>
+						{:else if handleStatus === 'invalid'}
+							<span class="text-[11px] text-amber-400">Min 2 chars (a-z, 0-9, -, _)</span>
+						{/if}
+					</div>
 					<input
 						id="auth-username"
 						type="text"
 						autocomplete="username"
 						bind:value={username}
+						oninput={onHandleInput}
 						placeholder="oslo"
 						class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
 					/>
+					{#if cleanPreviewHandle}
+						<p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+							stacksapp.dev/u/{cleanPreviewHandle}
+						</p>
+					{/if}
 				</div>
 			{/if}
 
@@ -170,8 +219,8 @@
 
 			<button
 				type="submit"
-				disabled={submitting}
-				class="w-full rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60 cursor-pointer"
+				disabled={submitting || (mode === 'signup' && handleStatus === 'taken')}
+				class="w-full rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
 			>
 				{#if submitting}
 					{mode === 'signin' ? 'Signing in...' : 'Creating account...'}
