@@ -18,7 +18,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			image: user.image,
 			bio: user.bio,
 			hardwareProfile: user.hardwareProfile,
-			stackVisibility: user.stackVisibility
+			stackVisibility: user.stackVisibility,
+			twoFactorEnabled: user.twoFactorEnabled
 		})
 		.from(user)
 		.where(eq(user.id, locals.user.id))

@@ -21,6 +21,7 @@ export const user = sqliteTable('user', {
 		.default('public'),
 	role: text('role', { enum: ['user', 'moderator', 'admin'] }).notNull().default('user'),
 	trustScore: integer('trust_score').notNull().default(0),
+	twoFactorEnabled: integer('two_factor_enabled', { mode: 'boolean' }).default(false),
 	createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 	updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull()
 });
@@ -37,6 +38,19 @@ export const session = sqliteTable('session', {
 		.notNull()
 		.references(() => user.id, { onDelete: 'cascade' })
 });
+
+export const twoFactor = sqliteTable(
+	'two_factor',
+	{
+		id: text('id').primaryKey(),
+		secret: text('secret').notNull(),
+		backupCodes: text('backup_codes').notNull(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' })
+	},
+	(table) => [index('two_factor_user_idx').on(table.userId)]
+);
 
 export const account = sqliteTable('account', {
 	id: text('id').primaryKey(),

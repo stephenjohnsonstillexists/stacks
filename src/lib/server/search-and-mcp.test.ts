@@ -29,7 +29,7 @@ describe('rate limiter and agent search engine', () => {
 				id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT, email TEXT NOT NULL,
 				email_verified INTEGER NOT NULL DEFAULT 0, image TEXT, bio TEXT, hardware_profile TEXT,
 				stack_visibility TEXT NOT NULL DEFAULT 'public', role TEXT NOT NULL DEFAULT 'user',
-				trust_score INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+				trust_score INTEGER NOT NULL DEFAULT 0, two_factor_enabled INTEGER DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 			);
 			CREATE TABLE substacks (
 				id TEXT PRIMARY KEY, slug TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL,

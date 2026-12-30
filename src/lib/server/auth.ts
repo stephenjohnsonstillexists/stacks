@@ -1,8 +1,10 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { twoFactor } from 'better-auth/plugins';
 import { building } from '$app/environment';
 import { db } from './db';
 import * as schema from './db/schema';
+import { sendTwoFactorOtpEmail } from './email';
 
 const secret =
 	process.env.BETTER_AUTH_SECRET ??
@@ -27,6 +29,20 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true
 	},
+	plugins: [
+		twoFactor({
+			issuer: 'Stacks',
+			otpOptions: {
+				async sendOTP({ user, otp }) {
+					await sendTwoFactorOtpEmail({
+						to: user.email,
+						name: user.name,
+						otp
+					});
+				}
+			}
+		})
+	],
 	user: {
 		additionalFields: {
 			username: {

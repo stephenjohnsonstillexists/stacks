@@ -23,6 +23,7 @@ describe('comments and My Stack services', () => {
 				stack_visibility TEXT NOT NULL DEFAULT 'public',
 				role TEXT NOT NULL DEFAULT 'user',
 				trust_score INTEGER NOT NULL DEFAULT 0,
+				two_factor_enabled INTEGER DEFAULT 0,
 				created_at INTEGER NOT NULL,
 				updated_at INTEGER NOT NULL
 			);

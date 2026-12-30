@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import TwoFactorSettings from '$lib/components/TwoFactorSettings.svelte';
 	import type { UsageStatus } from '$lib/server/my-stack';
 	import type { StackVisibility } from '$lib/server/profiles';
 	import type { PageData } from './$types';
@@ -240,11 +241,13 @@
 			<button
 				type="submit"
 				disabled={savingProfile}
-				class="w-full rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-60 cursor-pointer"
+				class="w-full rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
 			>
 				{savingProfile ? 'Saving...' : 'Save Profile Settings'}
 			</button>
 		</form>
+
+		<TwoFactorSettings enabled={Boolean(data.profileUser.twoFactorEnabled)} />
 	</section>
 
 	<div class="space-y-6 lg:col-span-2">
