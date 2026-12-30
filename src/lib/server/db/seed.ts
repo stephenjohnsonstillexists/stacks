@@ -841,12 +841,36 @@ async function seed() {
 			createdAt: hoursAgo(5)
 		},
 		{
+			id: 'cmt_seed_2b',
+			targetType: 'project' as const,
+			targetId: 'proj_caddy',
+			authorId: 'user_vex',
+			body: 'Pairing Caddy with Cloudflare DNS-01 gives wildcard internal TLS without exposing port 80. Worth the 5-minute xcaddy build.',
+			createdAt: hoursAgo(2)
+		},
+		{
 			id: 'cmt_seed_3',
 			targetType: 'project' as const,
 			targetId: 'proj_llamacpp',
 			authorId: 'user_mira',
 			body: 'Vulkan backend on Linux has gotten shockingly fast lately. Still the sharpest tool in the local AI shed.',
+			createdAt: hoursAgo(6)
+		},
+		{
+			id: 'cmt_seed_3b',
+			targetType: 'project' as const,
+			targetId: 'proj_llamacpp',
+			authorId: 'user_founder',
+			body: 'llama-server with --flash-attn and Q4_K_M is my daily baseline. Zero Python dependency hell.',
 			createdAt: hoursAgo(3)
+		},
+		{
+			id: 'cmt_seed_3c',
+			targetType: 'project' as const,
+			targetId: 'proj_llamacpp',
+			authorId: 'user_vex',
+			body: 'Compiles in under a minute and runs everywhere from an old ThinkPad to a multi-GPU box.',
+			createdAt: hoursAgo(1)
 		},
 		{
 			id: 'cmt_seed_4',
@@ -854,6 +878,14 @@ async function seed() {
 			targetId: 'proj_exo',
 			authorId: 'user_mira',
 			body: 'Pooling an old MacBook + Linux desktop over 2.5GbE actually works way better than expected for big models.',
+			createdAt: hoursAgo(4)
+		},
+		{
+			id: 'cmt_seed_4b',
+			targetType: 'project' as const,
+			targetId: 'proj_exo',
+			authorId: 'user_kade',
+			body: 'Auto-discovery on LAN is slick. Curious how it handles mixed Intel Arc + Apple Silicon nodes over Tailscale.',
 			createdAt: hoursAgo(1)
 		},
 		{
@@ -862,7 +894,23 @@ async function seed() {
 			targetId: 'proj_beszel',
 			authorId: 'user_vex',
 			body: 'Replaced a 1.4 GB Prometheus/Grafana stack with a 12 MB Go binary. Instant favorite.',
-			createdAt: hoursAgo(4)
+			createdAt: hoursAgo(8)
+		},
+		{
+			id: 'cmt_seed_5b',
+			targetType: 'project' as const,
+			targetId: 'proj_beszel',
+			authorId: 'user_kade',
+			body: 'Docker container stats + S.M.A.R.T. alerts out of the box. Runs on my N100 and Oracle micro VM with zero sweat.',
+			createdAt: hoursAgo(3)
+		},
+		{
+			id: 'cmt_seed_5c',
+			targetType: 'project' as const,
+			targetId: 'proj_beszel',
+			authorId: 'user_founder',
+			body: 'The agent is basically invisible in htop. Best homelab monitoring win of the last two years.',
+			createdAt: hoursAgo(1)
 		},
 		{
 			id: 'cmt_seed_6',
@@ -870,7 +918,23 @@ async function seed() {
 			targetId: 'proj_omarchy',
 			authorId: 'user_vex',
 			body: 'Best out-of-the-box Hyprland setup I have seen. Saves two weekends of dotfile bikeshedding.',
+			createdAt: hoursAgo(5)
+		},
+		{
+			id: 'cmt_seed_6b',
+			targetType: 'project' as const,
+			targetId: 'proj_omarchy',
+			authorId: 'user_founder',
+			body: 'Running it daily on an Acer laptop. Theme switching across terminal, bar, and apps in one command spoils you fast.',
 			createdAt: hoursAgo(2)
+		},
+		{
+			id: 'cmt_seed_6c',
+			targetType: 'project' as const,
+			targetId: 'proj_omarchy',
+			authorId: 'user_mira',
+			body: 'Love how opinionated it is without locking you out of standard Arch packages.',
+			createdAt: hoursAgo(1)
 		},
 		{
 			id: 'cmt_seed_7',
@@ -879,6 +943,30 @@ async function seed() {
 			authorId: 'user_kade',
 			body: 'Passkeys + forward_auth in ~40 MB RAM. Authentik is cool if you want a big UI, but Authelia is unbeatable on a NAS.',
 			createdAt: hoursAgo(7)
+		},
+		{
+			id: 'cmt_seed_7b',
+			targetType: 'project' as const,
+			targetId: 'proj_authelia',
+			authorId: 'user_vex',
+			body: 'Config is a single readable YAML file you can version control cleanly in Git.',
+			createdAt: hoursAgo(2)
+		},
+		{
+			id: 'cmt_seed_8',
+			targetType: 'project' as const,
+			targetId: 'proj_cachyos',
+			authorId: 'user_mira',
+			body: 'x86-64-v4 repos plus the BORE scheduler make desktop multitasking noticeably snappier.',
+			createdAt: hoursAgo(9)
+		},
+		{
+			id: 'cmt_seed_8b',
+			targetType: 'project' as const,
+			targetId: 'proj_cachyos',
+			authorId: 'user_kade',
+			body: 'Deserves its #1 spot on DistroWatch right now. Fast Arch install without breaking every week.',
+			createdAt: hoursAgo(3)
 		}
 	];
 
