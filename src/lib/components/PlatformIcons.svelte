@@ -1,15 +1,23 @@
 <script lang="ts">
 	interface Props {
 		platforms: string[];
-		size?: 'sm' | 'md';
+		size?: 'sm' | 'md' | 'lg';
 	}
 
 	let { platforms, size = 'sm' }: Props = $props();
 
-	let boxClass = $derived(size === 'md' ? 'h-6 w-6' : 'h-5 w-5');
-	let iconClass = $derived(size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5');
-	let penguinClass = $derived(size === 'md' ? 'h-5 w-5' : 'h-4 w-4');
-	let winClass = $derived(size === 'md' ? 'h-3.5 w-3.5' : 'h-3 w-3');
+	let boxClass = $derived(
+		size === 'lg' ? 'h-7 w-7' : size === 'md' ? 'h-6 w-6' : 'h-5 w-5'
+	);
+	let iconClass = $derived(
+		size === 'lg' ? 'h-5 w-5' : size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5'
+	);
+	let penguinClass = $derived(
+		size === 'lg' ? 'h-6 w-6' : size === 'md' ? 'h-5 w-5' : 'h-4 w-4'
+	);
+	let winClass = $derived(
+		size === 'lg' ? 'h-4.5 w-4.5' : size === 'md' ? 'h-3.5 w-3.5' : 'h-3 w-3'
+	);
 
 	const labels: Record<string, string> = {
 		linux: 'Linux',
@@ -18,6 +26,7 @@
 		docker: 'Docker',
 		android: 'Android',
 		ios: 'iOS',
+		freebsd: 'FreeBSD',
 		web: 'Web'
 	};
 
@@ -84,6 +93,16 @@
 						<rect x="7.5" y="3.5" width="9" height="17" rx="2" fill="#0F172A" />
 						<rect x="10" y="4.5" width="4" height="1.2" rx="0.6" fill="#007AFF" />
 						<rect x="9.5" y="18.6" width="5" height="0.9" rx="0.45" fill="#93C5FD" />
+					</svg>
+				{:else if raw.toLowerCase() === 'freebsd'}
+					<!-- FreeBSD (official FreeBSD crimson horned orb) -->
+					<svg viewBox="0 0 24 24" class={iconClass} aria-hidden="true">
+						<circle cx="12" cy="13.2" r="7.2" fill="#AB2B28" />
+						<path d="M6.2 9.4C4.2 7.2 4.3 4.3 6.1 3.3c1.6-.8 3.6.7 4.4 2.8" fill="#AB2B28" />
+						<path d="M17.8 9.4c2-2.2 1.9-5.1.1-6.1-1.6-.8-3.6.7-4.4 2.8" fill="#AB2B28" />
+						<circle cx="9.6" cy="12.2" r="1.15" fill="#FEE2E2" />
+						<circle cx="14.4" cy="12.2" r="1.15" fill="#FEE2E2" />
+						<path d="M9.4 15.6c1.5 1.1 3.7 1.1 5.2 0" fill="none" stroke="#FEE2E2" stroke-width="1.3" stroke-linecap="round" />
 					</svg>
 				{:else}
 					<!-- Web / Globe -->

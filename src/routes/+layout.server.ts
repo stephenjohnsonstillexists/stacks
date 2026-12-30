@@ -1,16 +1,26 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
+import { substacks, user } from '$lib/server/db/schema';
 import { getRankedStacks } from '$lib/server/rankings';
 import { getUserSignals } from '$lib/server/signals';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals }) => {
-	const rankedStacks = await getRankedStacks(db, {
-		metric: 'trending',
-		window: 'all',
-		limit: 20
-	});
+	const [rankedStacks, allSubstacks] = await Promise.all([
+		getRankedStacks(db, {
+			metric: 'trending',
+			window: 'all',
+			limit: 20
+		}),
+		db
+			.select({
+				id: substacks.id,
+				slug: substacks.slug,
+				name: substacks.name
+			})
+			.from(substacks)
+			.orderBy(asc(substacks.name))
+	]);
 
 	const publicLabs = await db
 		.select({
@@ -37,6 +47,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			: null,
 		rail: {
 			rankedStacks,
+			substacks: allSubstacks,
 			publicLabs,
 			userSignals
 		}

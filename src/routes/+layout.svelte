@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { authClient } from '$lib/auth-client';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import LeftFilterRail from '$lib/components/LeftFilterRail.svelte';
 	import StacksLogo from '$lib/components/StacksLogo.svelte';
 	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
 	import TrendingStacks from '$lib/components/TrendingStacks.svelte';
@@ -132,7 +133,10 @@
 	{/if}
 
 	{#if showPermanentRail}
-		<div class="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+		<div class="grid flex-1 grid-cols-1 lg:grid-cols-[216px_minmax(0,1fr)_280px]">
+			<!-- Permanent Flush Left Rail (Platforms, Hardware, Categories) + Mobile Bar -->
+			<LeftFilterRail substacks={data.rail.substacks} />
+
 			<main class="min-w-0 px-5 py-5 sm:px-10">
 				<div class="mx-auto max-w-[620px]">
 					{@render children()}

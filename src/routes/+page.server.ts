@@ -1,6 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
+import { matchesHardware } from '$lib/platforms';
 import { db } from '$lib/server/db';
-import { comments, projects, substacks, user } from '$lib/server/db/schema';
+import { comments, projects, stackItems, substacks, user } from '$lib/server/db/schema';
 import { getUserStackMap } from '$lib/server/my-stack';
 import { getRankedStacks } from '$lib/server/rankings';
 import { getUserSignals } from '$lib/server/signals';
@@ -10,6 +11,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const feed = url.searchParams.get('feed') ?? 'hybrid';
 	const sort = url.searchParams.get('sort') ?? 'rising';
 	const substackSlug = url.searchParams.get('substack') ?? '';
+	const platform = url.searchParams.get('platform')?.toLowerCase() ?? '';
+	const hw = url.searchParams.get('hw')?.toLowerCase() ?? '';
 
 	const allSubstacks = await db.select().from(substacks).orderBy(substacks.name);
 
@@ -95,6 +98,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			submitterImage: row.submitterImage,
 			latestTake: latestTakeByProject.get(row.project.id) ?? null
 		}))
+		.filter((p) => {
+			if (platform && !p.platforms.some((pl) => pl.toLowerCase() === platform)) return false;
+			if (hw && !matchesHardware(p, hw)) return false;
+			return true;
+		})
 		.sort((a, b) => {
 			if (substackSlug === 'linux-distros' && sort === 'rising') {
 				const rankA = a.externalRank ?? 9999;
@@ -113,8 +121,51 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const featuredStacks = await getRankedStacks(db, {
 		metric: 'trending',
 		window: 'all',
-		limit: 6
+		limit: 20
 	});
+
+	let matchingStacks: typeof featuredStacks = [];
+	if (platform || hw) {
+		const allStackItems = await db
+			.select({
+				stackId: stackItems.stackId,
+				platforms: projects.platforms,
+				hardwareNotes: projects.hardwareNotes,
+				tags: projects.tags
+			})
+			.from(stackItems)
+			.innerJoin(projects, eq(stackItems.projectId, projects.id));
+
+		const itemsByStack = new Map<
+			string,
+			Array<{ platforms: string[]; hardwareNotes: string | null; tags: string[] }>
+		>();
+		for (const item of allStackItems) {
+			const list = itemsByStack.get(item.stackId) ?? [];
+			list.push({
+				platforms: JSON.parse(item.platforms) as string[],
+				hardwareNotes: item.hardwareNotes,
+				tags: JSON.parse(item.tags) as string[]
+			});
+			itemsByStack.set(item.stackId, list);
+		}
+
+		matchingStacks = featuredStacks
+			.filter((s) => {
+				const items = itemsByStack.get(s.id) ?? [];
+				const stackHaystack = `${s.name} ${s.purpose} ${s.description}`.toLowerCase();
+				const platformOk =
+					!platform ||
+					stackHaystack.includes(platform) ||
+					items.some((it) => it.platforms.some((pl) => pl.toLowerCase() === platform));
+				const hwOk =
+					!hw ||
+					matchesHardware({ description: stackHaystack }, hw) ||
+					items.some((it) => matchesHardware(it, hw));
+				return platformOk && hwOk;
+			})
+			.slice(0, 6);
+	}
 
 	const publicLabs = await db
 		.select({
@@ -135,9 +186,12 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		feed,
 		sort,
 		substackSlug,
+		platform,
+		hw,
 		substacks: allSubstacks,
 		projects: filteredProjects,
-		stacks: featuredStacks,
+		stacks: featuredStacks.slice(0, 6),
+		matchingStacks,
 		publicLabs,
 		latestTakes,
 		stats: {
