@@ -12,10 +12,11 @@
 
 	interface Props {
 		substacks: SubstackItem[];
+		open: boolean;
+		onClose: () => void;
 	}
 
-	let { substacks }: Props = $props();
-	let mobileCatsOpen = $state(false);
+	let { substacks, open, onClose }: Props = $props();
 
 	let activePlatform = $derived(page.url.searchParams.get('platform')?.toLowerCase() ?? '');
 	let activeHardware = $derived(page.url.searchParams.get('hw')?.toLowerCase() ?? '');
@@ -55,170 +56,123 @@
 	let hasAnyFilter = $derived(Boolean(activePlatform || activeHardware || activeSubstack));
 </script>
 
-<!-- Mobile Compact OS + Hardware + Categories Bar (< lg) -->
-<div class="border-b border-[var(--border-strong)] bg-[var(--bg-rail)] px-4 py-2.5 lg:hidden">
-	<div class="flex items-center justify-between gap-2">
-		<div class="flex items-center gap-2 overflow-x-auto py-0.5">
-			{#each OS_PLATFORMS as os}
-				<button
-					type="button"
-					onclick={() => togglePlatform(os.id)}
-					title={os.label}
-					aria-pressed={activePlatform === os.id}
-					class="inline-flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 transition-all cursor-pointer {activePlatform === os.id
-						? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
-						: 'opacity-80 hover:bg-[var(--bg-surface)] hover:opacity-100'}"
-				>
-					<PlatformIcons platforms={[os.id]} size="md" />
-				</button>
-			{/each}
-		</div>
-
+{#if open}
+	<div class="fixed inset-0 z-40 flex items-stretch justify-start bg-black/50 backdrop-blur-xs">
 		<button
 			type="button"
-			onclick={() => (mobileCatsOpen = !mobileCatsOpen)}
-			class="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+			aria-label="Close Categories and Platforms menu"
+			onclick={onClose}
+			class="fixed inset-0 cursor-default"
+		></button>
+
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Platforms, Hardware, and Categories"
+			class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-strong)] bg-[var(--bg-rail)] shadow-2xl"
 		>
-			{mobileCatsOpen ? 'Hide' : 'Filters'}
-		</button>
-	</div>
-
-	{#if mobileCatsOpen}
-		<div class="mt-2.5 space-y-2.5 border-t border-[var(--border-subtle)] pt-2.5">
-			<div>
-				<label for="mobile-hw-select" class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-					My Hardware
-				</label>
-				<select
-					id="mobile-hw-select"
-					value={activeHardware}
-					onchange={(e) => selectHardware(e.currentTarget.value)}
-					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-				>
-					<option value="">All Hardware</option>
-					{#each HARDWARE_PROFILES as hw}
-						<option value={hw.id}>{hw.label}</option>
-					{/each}
-				</select>
-			</div>
-
-			<div>
-				<p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-					Categories
-				</p>
-				<div class="mt-1.5 flex flex-wrap gap-1.5">
-					<a
-						href={buildFilterUrl({ substack: '' })}
-						onclick={() => (mobileCatsOpen = false)}
-						class="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] {!activeSubstack
-							? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--accent)]'
-							: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
-					>
-						All
-					</a>
-					{#each substacks as sub}
+			<!-- Drawer Header -->
+			<div class="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
+				<span class="text-xs font-semibold tracking-tight text-[var(--text-primary)]">
+					Browse &amp; Filter
+				</span>
+				<div class="flex items-center gap-2">
+					{#if hasAnyFilter}
 						<a
-							href={buildFilterUrl({ substack: sub.slug })}
-							onclick={() => (mobileCatsOpen = false)}
-							class="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] {activeSubstack === sub.slug
-								? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--accent)]'
-								: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
+							href="/"
+							onclick={onClose}
+							class="text-[11px] text-[var(--accent)] hover:underline"
 						>
-							{sub.name}
+							Reset all
 						</a>
-					{/each}
-				</div>
-			</div>
-		</div>
-	{/if}
-</div>
-
-<!-- Desktop Permanent Flush Left Rail (>= lg) -->
-<aside
-	aria-label="Platforms, Hardware, and Categories"
-	class="hidden border-r border-[var(--border-strong)] bg-[var(--bg-rail)] lg:block"
->
-	<div class="sticky top-13 flex max-h-[calc(100vh-3.25rem)] flex-col gap-4 overflow-y-auto p-3.5">
-		<!-- 1. Prominent OS & Platform Icons -->
-		<section>
-			<div class="flex items-center justify-between gap-2">
-				<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-					Platforms
-				</h2>
-				{#if hasAnyFilter}
-					<a
-						href="/"
-						class="text-[10px] text-[var(--accent)] hover:underline"
-					>
-						Reset
-					</a>
-				{/if}
-			</div>
-
-			<div class="mt-2 grid grid-cols-4 gap-1.5">
-				{#each OS_PLATFORMS as os}
+					{/if}
 					<button
 						type="button"
-						onclick={() => togglePlatform(os.id)}
-						title={os.label}
-						aria-label="Filter by {os.label}"
-						aria-pressed={activePlatform === os.id}
-						class="group flex flex-col items-center justify-center rounded-[var(--radius-sm)] py-1.5 transition-all cursor-pointer {activePlatform === os.id
-							? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
-							: 'hover:bg-[var(--bg-surface)]'}"
+						onclick={onClose}
+						aria-label="Close menu"
+						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
 					>
-						<PlatformIcons platforms={[os.id]} size="lg" />
+						&times;
 					</button>
-				{/each}
+				</div>
 			</div>
-		</section>
 
-		<!-- 2. Hardware Selector -->
-		<section class="border-t border-[var(--border-subtle)] pt-3">
-			<label
-				for="desktop-hw-select"
-				class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-			>
-				My Hardware
-			</label>
-			<select
-				id="desktop-hw-select"
-				value={activeHardware}
-				onchange={(e) => selectHardware(e.currentTarget.value)}
-				class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
-			>
-				<option value="">All Devices &amp; GPUs</option>
-				{#each HARDWARE_PROFILES as hw}
-					<option value={hw.id}>{hw.label}</option>
-				{/each}
-			</select>
-		</section>
+			<!-- Scrollable Drawer Body -->
+			<div class="flex-1 space-y-4 overflow-y-auto p-4">
+				<!-- 1. Prominent OS & Platform Icons -->
+				<section>
+					<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+						Operating Systems &amp; Platforms
+					</h2>
+					<div class="mt-2.5 grid grid-cols-4 gap-2">
+						{#each OS_PLATFORMS as os}
+							<button
+								type="button"
+								onclick={() => togglePlatform(os.id)}
+								title={os.label}
+								aria-label="Filter by {os.label}"
+								aria-pressed={activePlatform === os.id}
+								class="flex flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] py-2 transition-all cursor-pointer {activePlatform === os.id
+									? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
+									: 'hover:bg-[var(--bg-surface)]'}"
+							>
+								<PlatformIcons platforms={[os.id]} size="lg" />
+								<span class="text-[10px] text-[var(--text-muted)]">{os.label}</span>
+							</button>
+						{/each}
+					</div>
+				</section>
 
-		<!-- 3. Categories List -->
-		<section class="min-h-0 flex-1 border-t border-[var(--border-subtle)] pt-3">
-			<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Categories
-			</h2>
-			<nav aria-label="Software categories" class="mt-1.5 space-y-0.5">
-				<a
-					href={buildFilterUrl({ substack: '' })}
-					class="flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {!activeSubstack
-						? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
-						: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
-				>
-					<span>All Categories</span>
-				</a>
-				{#each substacks as sub}
-					<a
-						href={buildFilterUrl({ substack: sub.slug })}
-						class="flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {activeSubstack === sub.slug
-							? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
-							: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
+				<!-- 2. Hardware Selector -->
+				<section class="border-t border-[var(--border-subtle)] pt-3.5">
+					<label
+						for="drawer-hw-select"
+						class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
 					>
-						<span class="truncate">{sub.name}</span>
-					</a>
-				{/each}
-			</nav>
-		</section>
+						My Hardware
+					</label>
+					<select
+						id="drawer-hw-select"
+						value={activeHardware}
+						onchange={(e) => selectHardware(e.currentTarget.value)}
+						class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+					>
+						<option value="">All Devices &amp; GPUs</option>
+						{#each HARDWARE_PROFILES as hw}
+							<option value={hw.id}>{hw.label}</option>
+						{/each}
+					</select>
+				</section>
+
+				<!-- 3. Categories List -->
+				<section class="border-t border-[var(--border-subtle)] pt-3.5">
+					<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+						Categories
+					</h2>
+					<nav aria-label="Software categories" class="mt-1.5 space-y-0.5">
+						<a
+							href={buildFilterUrl({ substack: '' })}
+							onclick={onClose}
+							class="flex items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs transition-colors {!activeSubstack
+								? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
+								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
+						>
+							<span>All Categories</span>
+						</a>
+						{#each substacks as sub}
+							<a
+								href={buildFilterUrl({ substack: sub.slug })}
+								onclick={onClose}
+								class="flex items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs transition-colors {activeSubstack === sub.slug
+									? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
+									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
+							>
+								<span class="truncate">{sub.name}</span>
+							</a>
+						{/each}
+					</nav>
+				</section>
+			</div>
+		</div>
 	</div>
-</aside>
+{/if}
