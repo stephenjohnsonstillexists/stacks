@@ -17,6 +17,7 @@
 		windows: 'Windows',
 		docker: 'Docker',
 		android: 'Android',
+		ios: 'iOS',
 		web: 'Web'
 	};
 
@@ -75,6 +76,14 @@
 					<!-- Android (official Android green) -->
 					<svg viewBox="0 0 24 24" fill="#3DDC84" class={iconClass} aria-hidden="true">
 						<path d="M17.6 9.48l1.84-3.18a.5.5 0 1 0-.87-.5l-1.87 3.24A11.4 11.4 0 0 0 12 8c-1.7 0-3.3.38-4.7 1.04L5.43 5.8a.5.5 0 0 0-.87.5L6.4 9.48C3.8 10.94 2.1 13.6 2 16.7h20c-.1-3.1-1.8-5.76-4.4-7.22zM7.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm9 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+					</svg>
+				{:else if raw.toLowerCase() === 'ios'}
+					<!-- iOS (official iOS blue iPhone silhouette with Dynamic Island) -->
+					<svg viewBox="0 0 24 24" class={iconClass} aria-hidden="true">
+						<rect x="6" y="2" width="12" height="20" rx="3" fill="#007AFF" />
+						<rect x="7.5" y="3.5" width="9" height="17" rx="2" fill="#0F172A" />
+						<rect x="10" y="4.5" width="4" height="1.2" rx="0.6" fill="#007AFF" />
+						<rect x="9.5" y="18.6" width="5" height="0.9" rx="0.45" fill="#93C5FD" />
 					</svg>
 				{:else}
 					<!-- Web / Globe -->
