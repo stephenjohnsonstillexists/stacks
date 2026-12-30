@@ -37,3 +37,9 @@ npm-debug.log*
 
 # User-uploaded avatars
 static/uploads/
+
+# Android build artifacts & local SDK path
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/

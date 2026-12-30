@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gruvbox_bg">#1d2021</color>
+    <color name="gruvbox_surface">#282828</color>
+    <color name="gruvbox_border">#3c3836</color>
+    <color name="gruvbox_text">#ebdbb2</color>
+    <color name="gruvbox_muted">#928374</color>
+    <color name="gruvbox_orange">#fe8019</color>
+</resources>

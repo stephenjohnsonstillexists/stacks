@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Stacks" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/gruvbox_orange</item>
+        <item name="colorSecondary">@color/gruvbox_orange</item>
+        <item name="android:windowBackground">@color/gruvbox_bg</item>
+        <item name="android:statusBarColor">@color/gruvbox_bg</item>
+        <item name="android:navigationBarColor">@color/gruvbox_surface</item>
+    </style>
+</resources>

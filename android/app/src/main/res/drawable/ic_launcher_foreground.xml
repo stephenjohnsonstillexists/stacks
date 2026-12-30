@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 90s Bold Monochrome "Cool S" Stacks Mark in Gruvbox Orange -->
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="23.0"
+        android:translateY="20.5">
+        <path
+            android:fillColor="#fe8019"
+            android:pathData="M50,4 L76,30 L76,47 L63,56 L51,44 L51,26 L49,26 L49,47 L76,74 L76,84 L50,110 L24,84 L24,67 L37,58 L49,70 L49,88 L51,88 L51,67 L24,40 L24,30 Z" />
+    </group>
+</vector>
