@@ -227,7 +227,7 @@
 					bind:value={query}
 					oninput={onQueryInput}
 					onkeydown={handleKeydown}
-					placeholder="Jump to any tool, stack, category, or builder..."
+					placeholder="What do you want?"
 					class="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
 				/>
 				<kbd class="hidden sm:inline rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">

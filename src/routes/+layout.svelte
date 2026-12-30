@@ -87,11 +87,11 @@
 				<button
 					type="button"
 					onclick={() => (paletteOpen = true)}
-					title="Quick Jump (Ctrl+K)"
-					aria-label="Open Quick Jump Command Palette"
+					title="What do you want? (Ctrl+K)"
+					aria-label="What do you want? (Ctrl+K)"
 					class="hidden sm:inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
 				>
-					<span>Jump</span>
+					<span>What?</span>
 					<kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-1 font-mono text-[10px]">
 						Ctrl+K
 					</kbd>
