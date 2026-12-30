@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
@@ -59,6 +60,14 @@
 		if (diffHours < 24) return `${diffHours}h`;
 		const diffDays = Math.floor(diffHours / 24);
 		return `${diffDays}d`;
+	}
+
+	function handleCardClick(event: MouseEvent) {
+		const target = event.target as HTMLElement | null;
+		if (!target) return;
+		if (target.closest('a, button, input, textarea, select, form, label')) return;
+		if (window.getSelection()?.toString()) return;
+		goto(`/projects/${project.slug}`);
 	}
 
 	async function toggleComments() {
@@ -133,8 +142,11 @@
 	}
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
 <article
-	class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
+	onclick={handleCardClick}
+	class="group cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
 >
 	<div class="flex items-stretch gap-3">
 		<!-- Compact Tool-First Main Body (Hugging Face signal density) -->

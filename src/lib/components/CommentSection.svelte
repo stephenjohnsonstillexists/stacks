@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import type { CommentView } from '$lib/server/comments';
 
 	interface Props {
@@ -99,16 +100,31 @@
 			<p class="text-xs text-[var(--text-muted)]">No comments yet. Be the first to share real-world notes.</p>
 		{:else}
 			{#each allComments as comment}
-				<div class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
-					<div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-						<span class="font-medium text-[var(--text-secondary)]">
-							{comment.author.username ? `@${comment.author.username}` : comment.author.name}
-						</span>
-						<time>{formatDate(comment.createdAt)}</time>
+				<div class="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
+					<AvatarBadge name={comment.author.name} size="sm" />
+					<div class="min-w-0 flex-1">
+						<div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+							<div class="flex items-center gap-1.5">
+								{#if comment.author.username}
+									<a
+										href="/u/{comment.author.username}"
+										class="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+									>
+										{comment.author.name}
+									</a>
+									<span class="font-mono text-[11px] text-[var(--text-muted)]">
+										@{comment.author.username}
+									</span>
+								{:else}
+									<span class="font-medium text-[var(--text-primary)]">{comment.author.name}</span>
+								{/if}
+							</div>
+							<time>{formatDate(comment.createdAt)}</time>
+						</div>
+						<p class="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
+							{comment.body}
+						</p>
 					</div>
-					<p class="mt-2 whitespace-pre-wrap text-sm text-[var(--text-primary)]">
-						{comment.body}
-					</p>
 				</div>
 			{/each}
 		{/if}
