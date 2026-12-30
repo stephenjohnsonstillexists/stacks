@@ -66,23 +66,24 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<!-- Active category filter chip (only shown when filtering by a category) -->
-{#if activeSubstackName}
-	<div class="mb-4 flex items-center gap-2 text-xs">
-		<span class="text-[var(--text-muted)]">Category:</span>
-		<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--text-primary)]">
-			{activeSubstackName}
-			<a href={buildUrl({ substack: '' })} aria-label="Clear category filter" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-				&times;
-			</a>
-		</span>
-	</div>
-{/if}
+<!-- Full-Bleed Split Layout: Posts Column + Flush Right Permanent Rail -->
+<div class="grid min-h-[calc(100vh-3.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]">
+	<div class="min-w-0 px-4 py-5 sm:px-6">
+		<div class="mx-auto max-w-4xl space-y-2.5">
+			<!-- Active category filter chip (only shown when filtering by a category) -->
+			{#if activeSubstackName}
+				<div class="mb-2 flex items-center gap-2 text-xs">
+					<span class="text-[var(--text-muted)]">Category:</span>
+					<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--text-primary)]">
+						{activeSubstackName}
+						<a href={buildUrl({ substack: '' })} aria-label="Clear category filter" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+							&times;
+						</a>
+					</span>
+				</div>
+			{/if}
 
-<!-- Main Social Feed + Permanent Flush Right Rail -->
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-	<div class="space-y-2.5 min-w-0">
-		<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
+			<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
 			<nav aria-label="Sort posts" class="flex items-center gap-4 text-xs">
 				<a
@@ -161,14 +162,16 @@
 					isSignedIn={Boolean(data.user)}
 					categoryHref={buildUrl({ substack: project.substackSlug })}
 				/>
-			{/each}
-		{/if}
+				{/each}
+			{/if}
+		</div>
 	</div>
 
-	<!-- Permanent Flush Right Rail (Sticky, distinct rail background) -->
+	<!-- Permanent Flush Right Rail (Full-height, edge-to-edge, dividing line, distinct rail color) -->
 	<aside
-		class="space-y-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 p-4 lg:sticky lg:top-16 lg:self-start"
+		class="border-t border-[var(--border-strong)] bg-[var(--bg-rail)] lg:border-t-0 lg:border-l lg:border-[var(--border-strong)]"
 	>
+		<div class="space-y-4 p-4 lg:sticky lg:top-14">
 		<!-- Ranked Stacks (Permanent Fixture) -->
 		<TrendingStacks
 			initialStacks={data.stacks}
@@ -234,5 +237,6 @@
 				{/each}
 			</div>
 		</section>
+		</div>
 	</aside>
 </div>

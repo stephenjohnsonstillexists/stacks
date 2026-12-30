@@ -7,6 +7,7 @@ export interface ThemeTokens {
 	bgBase: string;
 	bgSurface: string;
 	bgElevated: string;
+	bgRail: string;
 	borderSubtle: string;
 	borderStrong: string;
 	textPrimary: string;
@@ -59,6 +60,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#0b0c0e',
 			bgSurface: '#121418',
 			bgElevated: '#1a1d24',
+			bgRail: '#10121a',
 			borderSubtle: '#252a34',
 			borderStrong: '#363d4d',
 			textPrimary: '#f1f3f7',
@@ -80,6 +82,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#000000',
 			bgSurface: '#090a0c',
 			bgElevated: '#121418',
+			bgRail: '#0a0b0f',
 			borderSubtle: '#1e222b',
 			borderStrong: '#313746',
 			textPrimary: '#f5f7fa',
@@ -101,6 +104,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#16161e',
 			bgSurface: '#1a1b26',
 			bgElevated: '#24283b',
+			bgRail: '#1e2030',
 			borderSubtle: '#2f3549',
 			borderStrong: '#414868',
 			textPrimary: '#c0caf5',
@@ -122,6 +126,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#1d2021',
 			bgSurface: '#282828',
 			bgElevated: '#32302f',
+			bgRail: '#242220',
 			borderSubtle: '#3c3836',
 			borderStrong: '#504945',
 			textPrimary: '#ebdbb2',
@@ -143,6 +148,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#242933',
 			bgSurface: '#2e3440',
 			bgElevated: '#3b4252',
+			bgRail: '#29303d',
 			borderSubtle: '#434c5e',
 			borderStrong: '#4c566a',
 			textPrimary: '#eceff4',
@@ -164,6 +170,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#07060d',
 			bgSurface: '#100e1c',
 			bgElevated: '#18142b',
+			bgRail: '#141026',
 			borderSubtle: '#2a224a',
 			borderStrong: '#433575',
 			textPrimary: '#f4f0ff',
@@ -185,6 +192,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#020603',
 			bgSurface: '#071109',
 			bgElevated: '#0d1d11',
+			bgRail: '#09170d',
 			borderSubtle: '#163820',
 			borderStrong: '#245c34',
 			textPrimary: '#d7ffe0',
@@ -206,6 +214,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#f5f6f8',
 			bgSurface: '#ffffff',
 			bgElevated: '#eef0f4',
+			bgRail: '#eaeef5',
 			borderSubtle: '#dfe3eb',
 			borderStrong: '#c0c7d4',
 			textPrimary: '#111318',
@@ -227,6 +236,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#f6f3ec',
 			bgSurface: '#fdfbf7',
 			bgElevated: '#efeae0',
+			bgRail: '#ece5d7',
 			borderSubtle: '#e2dacb',
 			borderStrong: '#cabfa9',
 			textPrimary: '#1f1c18',
@@ -248,6 +258,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 			bgBase: '#eee8d5',
 			bgSurface: '#fdf6e3',
 			bgElevated: '#e5dec9',
+			bgRail: '#e3dbc4',
 			borderSubtle: '#d8d0b8',
 			borderStrong: '#bfb69b',
 			textPrimary: '#073642',
@@ -373,6 +384,7 @@ export function lookToCssVars(look: StacksLook): Record<string, string> {
 		'--bg-base': preset.tokens.bgBase,
 		'--bg-surface': preset.tokens.bgSurface,
 		'--bg-elevated': preset.tokens.bgElevated,
+		'--bg-rail': preset.tokens.bgRail,
 		'--border-subtle': preset.tokens.borderSubtle,
 		'--border-strong': preset.tokens.borderStrong,
 		'--text-primary': preset.tokens.textPrimary,

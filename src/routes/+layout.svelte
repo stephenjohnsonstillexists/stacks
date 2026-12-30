@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { onMount, type Snippet } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import { authClient } from '$lib/auth-client';
 	import StacksLogo from '$lib/components/StacksLogo.svelte';
 	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
@@ -41,7 +42,7 @@
 	<header
 		class="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-base)]/90 backdrop-blur"
 	>
-		<div class="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6">
+		<div class="flex h-14 w-full items-center justify-between px-4 sm:px-6">
 			<div class="flex items-center gap-6">
 				<a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]">
 					<span class="text-[var(--accent)]">
@@ -124,12 +125,18 @@
 		</div>
 	{/if}
 
-	<main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
-		{@render children()}
-	</main>
+	{#if page.url.pathname === '/'}
+		<main class="w-full flex-1">
+			{@render children()}
+		</main>
+	{:else}
+		<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+			{@render children()}
+		</main>
+	{/if}
 
 	<footer class="border-t border-[var(--border-subtle)] py-6 text-xs text-[var(--text-muted)]">
-		<div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+		<div class="flex w-full flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
 			<p>
 				Stacks is open-source, self-hostable, and free forever. Direct credit to every creator.
 			</p>
