@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import PlatformIcons from '$lib/components/PlatformIcons.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
 	import type { CommentView } from '$lib/server/comments';
 	import type { UsageStatus } from '$lib/server/my-stack';
@@ -20,6 +21,7 @@
 		externalRank: number | null;
 		license: string | null;
 		tags: string[];
+		platforms: string[];
 		substackName: string;
 		substackSlug: string;
 		submitterName: string | null;
@@ -210,8 +212,12 @@
 				{project.tagline}
 			</p>
 
-			<!-- Row 3: Compact Metadata Line -->
-			<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
+			<!-- Row 3: Compact Metadata Line with OS/Platform Icons -->
+			<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--text-muted)]">
+				{#if project.platforms.length > 0}
+					<PlatformIcons platforms={project.platforms} />
+					<span>&middot;</span>
+				{/if}
 				{#if project.license}
 					<span class="font-mono">{project.license}</span>
 					<span>&middot;</span>
