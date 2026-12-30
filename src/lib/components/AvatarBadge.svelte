@@ -1,10 +1,11 @@
 <script lang="ts">
 	interface Props {
 		name: string;
-		size?: 'xs' | 'sm' | 'md';
+		image?: string | null;
+		size?: 'xs' | 'sm' | 'md' | 'lg';
 	}
 
-	let { name, size = 'sm' }: Props = $props();
+	let { name, image = null, size = 'sm' }: Props = $props();
 
 	const palettes = [
 		'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
@@ -37,13 +38,23 @@
 			? 'h-5 w-5 text-[10px]'
 			: size === 'md'
 				? 'h-8 w-8 text-xs'
-				: 'h-6 w-6 text-[10px]'
+				: size === 'lg'
+					? 'h-9 w-9 text-xs'
+					: 'h-6 w-6 text-[10px]'
 	);
 </script>
 
-<span
-	aria-hidden="true"
-	class="inline-flex shrink-0 items-center justify-center rounded-full border font-semibold {colorClass} {sizeClass}"
->
-	{initials}
-</span>
+{#if image}
+	<img
+		src={image}
+		alt={name}
+		class="shrink-0 rounded-full object-cover ring-1 ring-[var(--border-subtle)] {sizeClass}"
+	/>
+{:else}
+	<span
+		aria-hidden="true"
+		class="inline-flex shrink-0 items-center justify-center rounded-full border font-semibold {colorClass} {sizeClass}"
+	>
+		{initials}
+	</span>
+{/if}

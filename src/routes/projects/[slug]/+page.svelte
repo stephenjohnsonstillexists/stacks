@@ -47,165 +47,174 @@
 
 <!-- Compact Unified X-Style Thread (Ranked Stacks rail sits permanently on the right via layout) -->
 <article class="min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
-	<!-- Compact Header -->
-	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div class="flex items-center gap-2.5">
+	<!-- X-Style Two-Column Top: Circular Avatar Gutter + Author Header & Tool Body -->
+	<div class="flex items-start gap-3">
+		<div class="shrink-0 pt-0.5">
 			{#if data.project.feedSource === 'people' && data.project.submitterName}
 				{#if data.project.submitterUsername}
-					<a href="/u/{data.project.submitterUsername}">
-						<AvatarBadge name={data.project.submitterName} size="sm" />
+					<a href="/u/{data.project.submitterUsername}" aria-label={data.project.submitterName}>
+						<AvatarBadge name={data.project.submitterName} image={data.project.submitterImage} size="lg" />
 					</a>
 				{:else}
-					<AvatarBadge name={data.project.submitterName} size="sm" />
+					<AvatarBadge name={data.project.submitterName} image={data.project.submitterImage} size="lg" />
 				{/if}
-				<div class="flex flex-wrap items-baseline gap-1.5 text-xs">
-					{#if data.project.submitterUsername}
-						<a href="/u/{data.project.submitterUsername}" class="font-semibold text-[var(--text-primary)] hover:underline">
-							{data.project.submitterName}
-						</a>
-						<span class="font-mono text-[var(--text-muted)]">@{data.project.submitterUsername}</span>
-					{:else}
-						<span class="font-semibold text-[var(--text-primary)]">{data.project.submitterName}</span>
-					{/if}
-					<span class="text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
-				</div>
 			{:else}
 				<span
-					class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent)]"
+					title="Stacks AI Feed"
+					class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
 				>
 					AI
 				</span>
-				<div class="flex items-baseline gap-1.5 text-xs">
-					<span class="font-semibold text-[var(--text-primary)]">Stacks AI</span>
-					<span class="font-mono text-[var(--text-muted)]">
-						@{data.project.sourceOrigin !== 'community' ? data.project.sourceOrigin : 'ai'}
-					</span>
-					<span class="text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
-				</div>
 			{/if}
 		</div>
 
-		<div class="flex items-center gap-1.5">
-			<button
-				type="button"
-				onclick={() => (installModalOpen = true)}
-				class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
-			>
-				Install Guidance
-			</button>
-
-			<a
-				href={data.project.sourceUrl}
-				target="_blank"
-				rel="noopener noreferrer"
-				class="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
-			>
-				Source -&gt;
-			</a>
-
-			<AddToStackButton
-				targetType="project"
-				targetId={data.project.id}
-				initialStatus={data.myStackStatus}
-				isSignedIn={Boolean(data.user)}
-				iconOnly
-			/>
-		</div>
-	</div>
-
-	<!-- Compact Tool Body -->
-	<div class="mt-2.5">
-		<div class="flex flex-wrap items-baseline gap-2">
-			<h1 class="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-				<a
-					href={data.project.creatorUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="font-normal text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-				>
-					{data.project.creatorName}
-				</a>
-				<span class="mx-0.5 text-[var(--text-muted)]">/</span>
-				<span>{data.project.name}</span>
-			</h1>
-
-			{#if data.project.sourceOrigin === 'distrowatch' && data.project.externalRank}
-				<span class="rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[10px] font-mono font-semibold text-amber-400">
-					DW #{data.project.externalRank}
-				</span>
-			{/if}
-
-			{#if data.project.license}
-				<span class="font-mono text-[11px] text-[var(--text-muted)]">{data.project.license}</span>
-			{/if}
-		</div>
-
-		<p class="mt-1.5 text-sm leading-snug text-[var(--text-primary)]">
-			{data.project.tagline}
-		</p>
-
-		{#if data.project.description && data.project.description !== data.project.tagline}
-			<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-				{data.project.description}
-			</p>
-		{/if}
-
-		<!-- Compact Inline Context: Platforms (icons), Hardware, Tags -->
-		<div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--text-muted)]">
-			{#if data.project.platforms.length > 0}
-				<PlatformIcons platforms={data.project.platforms} />
-			{/if}
-			{#if data.project.hardwareNotes}
-				<span>&middot; {data.project.hardwareNotes}</span>
-			{/if}
-			{#each data.project.tags as tag}
-				<span class="text-[var(--accent)]">#{tag}</span>
-			{/each}
-		</div>
-
-		{#if data.alternatives.length > 0 || data.forks.length > 0 || data.usedInStacks.length > 0}
-			<div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
-				{#if data.alternatives.length > 0}
-					<span class="text-[var(--text-muted)]">Alts:</span>
-					{#each data.alternatives as alt}
-						<a
-							href="/projects/{alt.altSlug}"
-							title={alt.reason}
-							class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-						>
-							{alt.altName}
-						</a>
-					{/each}
-				{/if}
-
-				{#if data.forks.length > 0}
-					<span class="text-[var(--text-muted)]">Forks:</span>
-					{#each data.forks as fork}
-						{#if fork.otherProject}
-							<a
-								href="/projects/{fork.otherProject.slug}"
-								title={fork.summary}
-								class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-							>
-								{fork.otherProject.name}
+		<div class="min-w-0 flex-1">
+			<!-- Author Header + Actions -->
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-wrap items-baseline gap-1.5 text-sm leading-tight">
+					{#if data.project.feedSource === 'people' && data.project.submitterName}
+						{#if data.project.submitterUsername}
+							<a href="/u/{data.project.submitterUsername}" class="font-bold text-[var(--text-primary)] hover:underline">
+								{data.project.submitterName}
 							</a>
+							<a href="/u/{data.project.submitterUsername}" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
+								@{data.project.submitterUsername}
+							</a>
+						{:else}
+							<span class="font-bold text-[var(--text-primary)]">{data.project.submitterName}</span>
 						{/if}
-					{/each}
+					{:else}
+						<span class="font-bold text-[var(--text-primary)]">Stacks AI</span>
+						<span class="text-xs text-[var(--text-muted)]">
+							@{data.project.sourceOrigin !== 'community' ? data.project.sourceOrigin : 'ai'}
+						</span>
+					{/if}
+					<span class="text-xs text-[var(--text-muted)]">&middot; {formatTimestamp(data.project.createdAt)}</span>
+				</div>
+
+				<div class="flex items-center gap-1.5">
+					<button
+						type="button"
+						onclick={() => (installModalOpen = true)}
+						class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+					>
+						Install Guidance
+					</button>
+
+					<a
+						href={data.project.sourceUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+					>
+						Source -&gt;
+					</a>
+
+					<AddToStackButton
+						targetType="project"
+						targetId={data.project.id}
+						initialStatus={data.myStackStatus}
+						isSignedIn={Boolean(data.user)}
+						iconOnly
+					/>
+				</div>
+			</div>
+
+			<!-- Compact Tool Body (aligned directly under author name) -->
+			<div class="mt-1.5">
+				<div class="flex flex-wrap items-baseline gap-2">
+					<h1 class="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+						<a
+							href={data.project.creatorUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="font-normal text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+						>
+							{data.project.creatorName}
+						</a>
+						<span class="mx-0.5 text-[var(--text-muted)]">/</span>
+						<span>{data.project.name}</span>
+					</h1>
+
+					{#if data.project.sourceOrigin === 'distrowatch' && data.project.externalRank}
+						<span class="rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[10px] font-mono font-semibold text-amber-400">
+							DW #{data.project.externalRank}
+						</span>
+					{/if}
+
+					{#if data.project.license}
+						<span class="font-mono text-[11px] text-[var(--text-muted)]">{data.project.license}</span>
+					{/if}
+				</div>
+
+				<p class="mt-1 text-sm leading-snug text-[var(--text-primary)]">
+					{data.project.tagline}
+				</p>
+
+				{#if data.project.description && data.project.description !== data.project.tagline}
+					<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+						{data.project.description}
+					</p>
 				{/if}
 
-				{#if data.usedInStacks.length > 0}
-					<span class="text-[var(--text-muted)]">In Stacks:</span>
-					{#each data.usedInStacks as s}
-						<a
-							href="/stacks/{s.slug}"
-							class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[var(--accent)] hover:border-[var(--accent)]"
-						>
-							{s.name}
-						</a>
+				<!-- Compact Inline Context: Platforms (icons), Hardware, Tags -->
+				<div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--text-muted)]">
+					{#if data.project.platforms.length > 0}
+						<PlatformIcons platforms={data.project.platforms} size="md" />
+					{/if}
+					{#if data.project.hardwareNotes}
+						<span>&middot; {data.project.hardwareNotes}</span>
+					{/if}
+					{#each data.project.tags as tag}
+						<span class="text-[var(--accent)]">#{tag}</span>
 					{/each}
+				</div>
+
+				{#if data.alternatives.length > 0 || data.forks.length > 0 || data.usedInStacks.length > 0}
+					<div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+						{#if data.alternatives.length > 0}
+							<span class="text-[var(--text-muted)]">Alts:</span>
+							{#each data.alternatives as alt}
+								<a
+									href="/projects/{alt.altSlug}"
+									title={alt.reason}
+									class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+								>
+									{alt.altName}
+								</a>
+							{/each}
+						{/if}
+
+						{#if data.forks.length > 0}
+							<span class="text-[var(--text-muted)]">Forks:</span>
+							{#each data.forks as fork}
+								{#if fork.otherProject}
+									<a
+										href="/projects/{fork.otherProject.slug}"
+										title={fork.summary}
+										class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+									>
+										{fork.otherProject.name}
+									</a>
+								{/if}
+							{/each}
+						{/if}
+
+						{#if data.usedInStacks.length > 0}
+							<span class="text-[var(--text-muted)]">In Stacks:</span>
+							{#each data.usedInStacks as s}
+								<a
+									href="/stacks/{s.slug}"
+									class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[var(--accent)] hover:border-[var(--accent)]"
+								>
+									{s.name}
+								</a>
+							{/each}
+						{/if}
+					</div>
 				{/if}
 			</div>
-		{/if}
+		</div>
 	</div>
 
 	<!-- Compact Engagement Strip -->

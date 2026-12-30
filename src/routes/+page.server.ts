@@ -19,7 +19,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			substackName: substacks.name,
 			substackSlug: substacks.slug,
 			submitterName: user.name,
-			submitterUsername: user.username
+			submitterUsername: user.username,
+			submitterImage: user.image
 		})
 		.from(projects)
 		.innerJoin(substacks, eq(projects.substackId, substacks.id))
@@ -91,6 +92,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			substackSlug: row.substackSlug,
 			submitterName: row.submitterName,
 			submitterUsername: row.submitterUsername,
+			submitterImage: row.submitterImage,
 			latestTake: latestTakeByProject.get(row.project.id) ?? null
 		}))
 		.sort((a, b) => {
