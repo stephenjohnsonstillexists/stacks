@@ -15,15 +15,10 @@
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	let signingOut = $state(false);
-	let filterMenuOpen = $state(false);
+	let leftPanelExpanded = $state(false);
 
 	let activeThemeName = $derived(getPresetById(themeState.look.presetId).name);
 	let showPermanentRail = $derived(!page.url.pathname.startsWith('/auth'));
-	let activeFilterCount = $derived(
-		(page.url.searchParams.get('platform') ? 1 : 0) +
-			(page.url.searchParams.get('hw') ? 1 : 0) +
-			(page.url.searchParams.get('substack') ? 1 : 0)
-	);
 
 	onMount(() => {
 		themeState.init();
@@ -32,7 +27,7 @@
 	function handleWindowKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
 			if (themeState.studioOpen) themeState.studioOpen = false;
-			if (filterMenuOpen) filterMenuOpen = false;
+			if (leftPanelExpanded) leftPanelExpanded = false;
 		}
 	}
 
@@ -54,41 +49,7 @@
 		class="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-base)]/95 backdrop-blur"
 	>
 		<div class="flex h-13 w-full items-center justify-between px-4 sm:px-6">
-			<div class="flex items-center gap-3 sm:gap-5">
-				{#if showPermanentRail}
-					<button
-						type="button"
-						onclick={() => (filterMenuOpen = !filterMenuOpen)}
-						aria-expanded={filterMenuOpen}
-						aria-label="Open platforms, hardware, and categories menu"
-						title="Platforms, Hardware & Categories"
-						class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border px-2 py-1 text-xs font-medium transition-colors cursor-pointer {activeFilterCount > 0 || filterMenuOpen
-							? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-							: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'}"
-					>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							class="h-3.5 w-3.5"
-							aria-hidden="true"
-						>
-							<line x1="4" y1="6" x2="20" y2="6" />
-							<line x1="4" y1="12" x2="14" y2="12" />
-							<line x1="4" y1="18" x2="10" y2="18" />
-						</svg>
-						<span class="hidden sm:inline">Browse</span>
-						{#if activeFilterCount > 0}
-							<span class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
-								{activeFilterCount}
-							</span>
-						{/if}
-					</button>
-				{/if}
-
+			<div class="flex items-center gap-6">
 				<a
 					href="/"
 					class="flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]"
@@ -174,14 +135,15 @@
 	{/if}
 
 	{#if showPermanentRail}
-		<LeftFilterRail
-			substacks={data.rail.substacks}
-			open={filterMenuOpen}
-			onClose={() => (filterMenuOpen = false)}
-		/>
+		<div class="flex flex-1 flex-col lg:flex-row">
+			<!-- Slim Left Panel (expands via vertically centered button on left edge) -->
+			<LeftFilterRail
+				substacks={data.rail.substacks}
+				expanded={leftPanelExpanded}
+				onToggle={() => (leftPanelExpanded = !leftPanelExpanded)}
+			/>
 
-		<div class="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
-			<main class="min-w-0 px-5 py-5 sm:px-10">
+			<main class="min-w-0 flex-1 px-5 py-5 sm:px-10">
 				<div class="mx-auto max-w-[620px]">
 					{@render children()}
 				</div>
@@ -189,7 +151,7 @@
 
 			<!-- Permanent Flush Right Rail across every page -->
 			<aside
-				class="border-t border-[var(--border-strong)] bg-[var(--bg-rail)] lg:border-t-0 lg:border-l lg:border-[var(--border-strong)]"
+				class="w-full shrink-0 border-t border-[var(--border-strong)] bg-[var(--bg-rail)] lg:w-[280px] lg:border-t-0 lg:border-l lg:border-[var(--border-strong)]"
 			>
 				<div class="space-y-4 p-4 lg:sticky lg:top-13">
 					<TrendingStacks

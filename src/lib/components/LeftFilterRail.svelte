@@ -12,11 +12,11 @@
 
 	interface Props {
 		substacks: SubstackItem[];
-		open: boolean;
-		onClose: () => void;
+		expanded: boolean;
+		onToggle: () => void;
 	}
 
-	let { substacks, open, onClose }: Props = $props();
+	let { substacks, expanded, onToggle }: Props = $props();
 
 	let activePlatform = $derived(page.url.searchParams.get('platform')?.toLowerCase() ?? '');
 	let activeHardware = $derived(page.url.searchParams.get('hw')?.toLowerCase() ?? '');
@@ -56,55 +56,182 @@
 	let hasAnyFilter = $derived(Boolean(activePlatform || activeHardware || activeSubstack));
 </script>
 
-{#if open}
-	<div class="fixed inset-0 z-40 flex items-stretch justify-start bg-black/50 backdrop-blur-xs">
+<!-- Mobile: Slim top OS bar + centered/inline expand button (< lg) -->
+<div class="border-b border-[var(--border-strong)] bg-[var(--bg-rail)] px-3 py-2 lg:hidden">
+	<div class="flex items-center justify-between gap-2">
+		<div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+			{#each OS_PLATFORMS as os}
+				<button
+					type="button"
+					onclick={() => togglePlatform(os.id)}
+					title={os.label}
+					aria-label="Filter by {os.label}"
+					aria-pressed={activePlatform === os.id}
+					class="inline-flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 transition-all cursor-pointer {activePlatform === os.id
+						? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
+						: 'hover:bg-[var(--bg-surface)]'}"
+				>
+					<PlatformIcons platforms={[os.id]} size="md" />
+				</button>
+			{/each}
+		</div>
+
 		<button
 			type="button"
-			aria-label="Close Categories and Platforms menu"
-			onclick={onClose}
-			class="fixed inset-0 cursor-default"
-		></button>
-
-		<div
-			role="dialog"
-			aria-modal="true"
-			aria-label="Platforms, Hardware, and Categories"
-			class="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-strong)] bg-[var(--bg-rail)] shadow-2xl"
+			onclick={onToggle}
+			aria-expanded={expanded}
+			aria-label={expanded ? 'Collapse filters' : 'Expand filters'}
+			class="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
 		>
-			<!-- Drawer Header -->
-			<div class="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
-				<span class="text-xs font-semibold tracking-tight text-[var(--text-primary)]">
-					Browse &amp; Filter
-				</span>
-				<div class="flex items-center gap-2">
-					{#if hasAnyFilter}
-						<a
-							href="/"
-							onclick={onClose}
-							class="text-[11px] text-[var(--accent)] hover:underline"
-						>
-							Reset all
-						</a>
-					{/if}
-					<button
-						type="button"
-						onclick={onClose}
-						aria-label="Close menu"
-						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
-					>
-						&times;
-					</button>
-				</div>
+			<span>{expanded ? 'Less' : 'More'}</span>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="h-3 w-3 transition-transform {expanded ? 'rotate-180' : ''}"
+				aria-hidden="true"
+			>
+				<polyline points="6 9 12 15 18 9" />
+			</svg>
+		</button>
+	</div>
+
+	{#if expanded}
+		<div class="mt-2.5 space-y-3 border-t border-[var(--border-subtle)] pt-2.5">
+			<div>
+				<label
+					for="mobile-hw-select"
+					class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+				>
+					My Hardware
+				</label>
+				<select
+					id="mobile-hw-select"
+					value={activeHardware}
+					onchange={(e) => selectHardware(e.currentTarget.value)}
+					class="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+				>
+					<option value="">All Devices &amp; GPUs</option>
+					{#each HARDWARE_PROFILES as hw}
+						<option value={hw.id}>{hw.label}</option>
+					{/each}
+				</select>
 			</div>
 
-			<!-- Scrollable Drawer Body -->
-			<div class="flex-1 space-y-4 overflow-y-auto p-4">
+			<div>
+				<div class="flex items-center justify-between">
+					<p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+						Categories
+					</p>
+					{#if hasAnyFilter}
+						<a href="/" class="text-[10px] text-[var(--accent)] hover:underline">Reset</a>
+					{/if}
+				</div>
+				<div class="mt-1.5 flex flex-wrap gap-1.5">
+					<a
+						href={buildFilterUrl({ substack: '' })}
+						class="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] {!activeSubstack
+							? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--accent)]'
+							: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
+					>
+						All
+					</a>
+					{#each substacks as sub}
+						<a
+							href={buildFilterUrl({ substack: sub.slug })}
+							class="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] {activeSubstack === sub.slug
+								? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--accent)]'
+								: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}"
+						>
+							{sub.name}
+						</a>
+					{/each}
+				</div>
+			</div>
+		</div>
+	{/if}
+</div>
+
+<!-- Desktop: Slim Left Panel (Default) with Vertically Centered Expand/Collapse Button (>= lg) -->
+<aside
+	aria-label="Platforms, Hardware, and Categories"
+	class="relative hidden shrink-0 border-r border-[var(--border-strong)] bg-[var(--bg-rail)] transition-[width] duration-200 lg:block {expanded
+		? 'w-60'
+		: 'w-14'}"
+>
+	<div class="sticky top-13 flex h-[calc(100vh-3.25rem)] flex-col">
+		<!-- Vertically Centered Expand / Collapse Button on the Left Panel Edge -->
+		<button
+			type="button"
+			onclick={onToggle}
+			aria-expanded={expanded}
+			aria-label={expanded ? 'Collapse left panel' : 'Expand platforms, hardware, and categories panel'}
+			title={expanded ? 'Collapse panel' : 'Expand hardware & categories'}
+			class="absolute top-1/2 -right-3 z-30 flex h-11 w-6 -translate-y-1/2 items-center justify-center rounded-r-full border border-l-0 border-[var(--border-strong)] bg-[var(--bg-rail)] text-[var(--text-secondary)] shadow-md transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer"
+		>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				class="h-3.5 w-3.5 transition-transform duration-200 {expanded ? 'rotate-180' : ''}"
+				aria-hidden="true"
+			>
+				<polyline points="9 18 15 12 9 6" />
+			</svg>
+		</button>
+
+		{#if !expanded}
+			<!-- Slim Collapsed Strip: Prominent Vertical OS Icons -->
+			<div class="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3.5">
+				{#each OS_PLATFORMS as os}
+					<button
+						type="button"
+						onclick={() => togglePlatform(os.id)}
+						title={os.label}
+						aria-label="Filter by {os.label}"
+						aria-pressed={activePlatform === os.id}
+						class="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] transition-all cursor-pointer {activePlatform === os.id
+							? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
+							: 'hover:bg-[var(--bg-surface)]'}"
+					>
+						<PlatformIcons platforms={[os.id]} size="lg" />
+					</button>
+				{/each}
+
+				{#if hasAnyFilter}
+					<a
+						href="/"
+						title="Reset filters"
+						aria-label="Reset all filters"
+						class="mt-auto rounded-[var(--radius-sm)] px-1.5 py-1 text-[10px] font-medium text-[var(--accent)] hover:bg-[var(--bg-surface)]"
+					>
+						Clear
+					</a>
+				{/if}
+			</div>
+		{:else}
+			<!-- Expanded Panel: OS Icons + My Hardware + All 24 Categories -->
+			<div class="flex-1 space-y-4 overflow-y-auto p-3.5 pr-4">
 				<!-- 1. Prominent OS & Platform Icons -->
 				<section>
-					<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-						Operating Systems &amp; Platforms
-					</h2>
-					<div class="mt-2.5 grid grid-cols-4 gap-2">
+					<div class="flex items-center justify-between gap-2">
+						<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+							Platforms
+						</h2>
+						{#if hasAnyFilter}
+							<a href="/" class="text-[10px] text-[var(--accent)] hover:underline">
+								Reset
+							</a>
+						{/if}
+					</div>
+
+					<div class="mt-2 grid grid-cols-4 gap-1.5">
 						{#each OS_PLATFORMS as os}
 							<button
 								type="button"
@@ -112,30 +239,30 @@
 								title={os.label}
 								aria-label="Filter by {os.label}"
 								aria-pressed={activePlatform === os.id}
-								class="flex flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] py-2 transition-all cursor-pointer {activePlatform === os.id
+								class="flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-sm)] py-1.5 transition-all cursor-pointer {activePlatform === os.id
 									? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
 									: 'hover:bg-[var(--bg-surface)]'}"
 							>
 								<PlatformIcons platforms={[os.id]} size="lg" />
-								<span class="text-[10px] text-[var(--text-muted)]">{os.label}</span>
+								<span class="text-[9px] text-[var(--text-muted)]">{os.label}</span>
 							</button>
 						{/each}
 					</div>
 				</section>
 
 				<!-- 2. Hardware Selector -->
-				<section class="border-t border-[var(--border-subtle)] pt-3.5">
+				<section class="border-t border-[var(--border-subtle)] pt-3">
 					<label
-						for="drawer-hw-select"
+						for="desktop-hw-select"
 						class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
 					>
 						My Hardware
 					</label>
 					<select
-						id="drawer-hw-select"
+						id="desktop-hw-select"
 						value={activeHardware}
 						onchange={(e) => selectHardware(e.currentTarget.value)}
-						class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
+						class="mt-1.5 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
 					>
 						<option value="">All Devices &amp; GPUs</option>
 						{#each HARDWARE_PROFILES as hw}
@@ -145,15 +272,14 @@
 				</section>
 
 				<!-- 3. Categories List -->
-				<section class="border-t border-[var(--border-subtle)] pt-3.5">
+				<section class="border-t border-[var(--border-subtle)] pt-3">
 					<h2 class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
 						Categories
 					</h2>
 					<nav aria-label="Software categories" class="mt-1.5 space-y-0.5">
 						<a
 							href={buildFilterUrl({ substack: '' })}
-							onclick={onClose}
-							class="flex items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs transition-colors {!activeSubstack
+							class="flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {!activeSubstack
 								? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
 								: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
 						>
@@ -162,8 +288,7 @@
 						{#each substacks as sub}
 							<a
 								href={buildFilterUrl({ substack: sub.slug })}
-								onclick={onClose}
-								class="flex items-center justify-between rounded-[var(--radius-sm)] px-2.5 py-1.5 text-xs transition-colors {activeSubstack === sub.slug
+								class="flex items-center justify-between rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {activeSubstack === sub.slug
 									? 'bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]'
 									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'}"
 							>
@@ -173,6 +298,6 @@
 					</nav>
 				</section>
 			</div>
-		</div>
+		{/if}
 	</div>
-{/if}
+</aside>
