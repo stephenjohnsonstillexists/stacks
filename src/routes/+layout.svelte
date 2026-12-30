@@ -58,7 +58,6 @@
 					<a href="/" class="hover:text-[var(--text-primary)]">Discover</a>
 					<a href="/people" class="hover:text-[var(--text-primary)]">People</a>
 					<a href="/my-stack" class="hover:text-[var(--text-primary)]">My Stack</a>
-					<a href="/themes" class="hover:text-[var(--text-primary)]">Themes</a>
 				</nav>
 			</div>
 

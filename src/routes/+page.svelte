@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { CATEGORY_GROUPS, QUICK_CATEGORY_SLUGS } from '$lib/categories';
 	import AddToStackButton from '$lib/components/AddToStackButton.svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import SignalBar from '$lib/components/SignalBar.svelte';
@@ -10,27 +9,11 @@
 	let { data }: { data: PageData } = $props();
 	let searchQuery = $state('');
 	let searchInput: HTMLInputElement | undefined = $state();
-	let categoriesOpen = $state(false);
-
-	let substackBySlug = $derived(new Map(data.substacks.map((s) => [s.slug, s])));
-
-	let quickSubstacks = $derived(
-		QUICK_CATEGORY_SLUGS.map((slug) => substackBySlug.get(slug)).filter(
-			(s): s is NonNullable<typeof s> => Boolean(s)
-		)
-	);
-
-	let groupedCategories = $derived(
-		CATEGORY_GROUPS.map((group) => ({
-			...group,
-			items: group.slugs
-				.map((slug) => substackBySlug.get(slug))
-				.filter((s): s is NonNullable<typeof s> => Boolean(s))
-		})).filter((g) => g.items.length > 0)
-	);
 
 	let activeSubstackName = $derived(
-		data.substackSlug ? (substackBySlug.get(data.substackSlug)?.name ?? data.substackSlug) : null
+		data.substackSlug
+			? (data.substacks.find((s) => s.slug === data.substackSlug)?.name ?? data.substackSlug)
+			: null
 	);
 
 	let visibleProjects = $derived(
@@ -135,70 +118,18 @@
 	</div>
 </section>
 
-<!-- Organized Categories Strip -->
-<section class="mb-5">
-	<div class="flex flex-wrap items-center gap-1.5 text-xs">
-		<a
-			href={buildUrl({ substack: '' })}
-			class="rounded-full border px-2.5 py-1 transition-colors {!data.substackSlug
-				? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
-				: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
-		>
-			All
-		</a>
-
-		{#each quickSubstacks as sub}
-			<a
-				href={buildUrl({ substack: sub.slug })}
-				class="rounded-full border px-2.5 py-1 transition-colors {data.substackSlug === sub.slug
-					? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
-					: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'}"
-			>
-				{sub.name}
+<!-- Active category filter chip (only shown when filtering by a category) -->
+{#if activeSubstackName}
+	<div class="mb-4 flex items-center gap-2 text-xs">
+		<span class="text-[var(--text-muted)]">Category:</span>
+		<span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--text-primary)]">
+			{activeSubstackName}
+			<a href={buildUrl({ substack: '' })} aria-label="Clear category filter" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+				&times;
 			</a>
-		{/each}
-
-		{#if activeSubstackName && !QUICK_CATEGORY_SLUGS.includes(data.substackSlug)}
-			<span class="rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
-				{activeSubstackName}
-			</span>
-		{/if}
-
-		<button
-			type="button"
-			onclick={() => (categoriesOpen = !categoriesOpen)}
-			aria-expanded={categoriesOpen}
-			class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 font-medium text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
-		>
-			{categoriesOpen ? 'Hide Categories' : `All Categories (${data.substacks.length})`}
-		</button>
+		</span>
 	</div>
-
-	{#if categoriesOpen}
-		<div class="mt-3 grid grid-cols-1 gap-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:grid-cols-2 lg:grid-cols-4">
-			{#each groupedCategories as group}
-				<div>
-					<h2 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-						{group.label}
-					</h2>
-					<div class="flex flex-col gap-1">
-						{#each group.items as sub}
-							<a
-								href={buildUrl({ substack: sub.slug })}
-								onclick={() => (categoriesOpen = false)}
-								class="rounded-[var(--radius-sm)] px-2 py-1 text-xs transition-colors {data.substackSlug === sub.slug
-									? 'bg-[var(--accent-soft)] font-medium text-[var(--text-primary)]'
-									: 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'}"
-							>
-								{sub.name}
-							</a>
-						{/each}
-					</div>
-				</div>
-			{/each}
-		</div>
-	{/if}
-</section>
+{/if}
 
 <!-- Main Social Feed + Community Pulse Sidebar -->
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
