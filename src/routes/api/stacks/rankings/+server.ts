@@ -16,6 +16,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	const metric: RankingMetric = isValidMetric(rawMetric) ? rawMetric : 'trending';
 	const window: TimeWindow = isValidWindow(rawWindow) ? rawWindow : '1m';
 
-	const ranked = await getRankedStacks(db, { metric, window, limit: 8 });
+	const ranked = await getRankedStacks(db, { metric, window, limit: 20 });
 	return json({ metric, window, stacks: ranked });
 };

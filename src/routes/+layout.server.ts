@@ -1,6 +1,6 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { comments, projects, user } from '$lib/server/db/schema';
+import { user } from '$lib/server/db/schema';
 import { getRankedStacks } from '$lib/server/rankings';
 import { getUserSignals } from '$lib/server/signals';
 import type { LayoutServerLoad } from './$types';
@@ -9,26 +9,8 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	const rankedStacks = await getRankedStacks(db, {
 		metric: 'trending',
 		window: 'all',
-		limit: 6
+		limit: 20
 	});
-
-	const recentComments = await db
-		.select({
-			id: comments.id,
-			targetId: comments.targetId,
-			body: comments.body,
-			createdAt: comments.createdAt,
-			authorName: user.name,
-			authorUsername: user.username,
-			projectSlug: projects.slug,
-			projectName: projects.name
-		})
-		.from(comments)
-		.innerJoin(user, eq(comments.authorId, user.id))
-		.innerJoin(projects, eq(comments.targetId, projects.id))
-		.where(eq(comments.status, 'active'))
-		.orderBy(desc(comments.createdAt))
-		.limit(4);
 
 	const publicLabs = await db
 		.select({
@@ -55,7 +37,6 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			: null,
 		rail: {
 			rankedStacks,
-			latestTakes: recentComments,
 			publicLabs,
 			userSignals
 		}

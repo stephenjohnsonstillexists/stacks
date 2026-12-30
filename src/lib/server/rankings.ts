@@ -47,7 +47,7 @@ export async function getRankedStacks(
 ) {
 	const metric = options.metric ?? 'trending';
 	const window = options.window ?? '1m';
-	const limit = options.limit ?? 8;
+	const limit = options.limit ?? 20;
 	const now = options.now ?? new Date();
 	const cutoff = getWindowStartDate(window, now);
 

@@ -90,7 +90,7 @@
 		</select>
 	</div>
 
-	<ol class="mt-2 divide-y divide-[var(--border-subtle)]/70">
+	<ol class="mt-2 max-h-[calc(100vh-17rem)] divide-y divide-[var(--border-subtle)]/70 overflow-y-auto pr-1">
 		{#if displayedStacks.length === 0}
 			<li class="py-2 text-[11px] text-[var(--text-muted)]">
 				No stacks in this window.
