@@ -134,133 +134,130 @@
 </script>
 
 <article
-	class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)]"
+	class="group rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
 >
-	<div class="flex items-stretch gap-3.5">
-		<!-- Left Avatar Column (X-style) -->
-		<div class="shrink-0 pt-0.5">
-			{#if project.feedSource === 'people' && project.submitterName}
-				{#if project.submitterUsername}
-					<a href="/u/{project.submitterUsername}" aria-label={project.submitterName}>
-						<AvatarBadge name={project.submitterName} size="md" />
-					</a>
-				{:else}
-					<AvatarBadge name={project.submitterName} size="md" />
-				{/if}
-			{:else}
-				<span
-					class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] text-[11px] font-bold text-[var(--accent)]"
-				>
-					AI
-				</span>
-			{/if}
-		</div>
-
-		<!-- Main X-style Post Body -->
+	<div class="flex items-stretch gap-3">
+		<!-- Compact Tool-First Main Body (Hugging Face signal density) -->
 		<div class="min-w-0 flex-1">
-			<!-- Author & Meta Header -->
-			<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-				<div class="flex flex-wrap items-center gap-1.5">
-					{#if project.feedSource === 'people' && project.submitterName}
-						{#if project.submitterUsername}
-							<a
-								href="/u/{project.submitterUsername}"
-								class="font-semibold text-[var(--text-primary)] hover:underline"
-							>
-								{project.submitterName}
-							</a>
-							<span class="font-mono text-[var(--text-muted)]">@{project.submitterUsername}</span>
-						{:else}
-							<span class="font-semibold text-[var(--text-primary)]">{project.submitterName}</span>
-						{/if}
-					{:else}
-						<span class="font-semibold text-[var(--text-primary)]">Stacks AI</span>
-						<span class="font-mono text-[var(--text-muted)]">
-							@{project.sourceOrigin !== 'community' ? project.sourceOrigin : 'ai'}
-						</span>
-					{/if}
-					<span class="text-[var(--text-muted)]">&middot; {timeAgo(project.createdAt)}</span>
-				</div>
-
-				<div class="flex items-center gap-1.5">
-					{#if project.sourceOrigin === 'distrowatch' && project.externalRank}
-						<span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
-							DistroWatch #{project.externalRank}
-						</span>
-					{/if}
-					<a
-						href={categoryHref}
-						class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-					>
-						{project.substackName}
-					</a>
-				</div>
-			</div>
-
-			<!-- Post Text -->
-			<div class="mt-1.5">
-				<h2 class="text-base font-semibold tracking-tight">
-					<a
-						href="/projects/{project.slug}"
-						class="text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
-					>
-						{project.name}
-					</a>
-				</h2>
-				<p class="mt-0.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-					{project.tagline}
-				</p>
-			</div>
-
-			<!-- Embedded Link / Source Card (X Link-Card Style) -->
-			<div
-				class="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-xs"
-			>
-				<div class="flex flex-wrap items-center gap-2 text-[var(--text-muted)]">
-					<span>
-						by
+			<!-- Row 1: creator / ToolName + Category + Source + [+] Add to My Stack -->
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex min-w-0 flex-wrap items-center gap-1.5">
+					<h2 class="truncate text-sm font-semibold tracking-tight">
 						<a
 							href={project.creatorUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline decoration-[var(--border-strong)]"
+							class="font-normal text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
 						>
 							{project.creatorName}
 						</a>
-					</span>
-					{#if project.license}
-						<span>&middot; {project.license}</span>
+						<span class="mx-0.5 text-[var(--text-muted)]">/</span>
+						<a
+							href="/projects/{project.slug}"
+							class="text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+						>
+							{project.name}
+						</a>
+					</h2>
+
+					{#if project.sourceOrigin === 'distrowatch' && project.externalRank}
+						<span class="rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[10px] font-mono font-semibold text-amber-400">
+							DW #{project.externalRank}
+						</span>
 					{/if}
-					{#each project.tags.slice(0, 4) as tag}
-						<span class="text-[11px] text-[var(--text-muted)]">#{tag}</span>
-					{/each}
+
+					<a
+						href={categoryHref}
+						class="rounded border border-[var(--border-subtle)] bg-[var(--bg-base)] px-1.5 py-0 text-[10px] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)]"
+					>
+						{project.substackName}
+					</a>
 				</div>
 
-				<div class="flex items-center gap-2">
-					<a
-						href="/projects/{project.slug}"
-						class="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-					>
-						Install &amp; Alts
-					</a>
+				<div class="flex shrink-0 items-center gap-1.5">
 					<a
 						href={project.sourceUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+						class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
 					>
 						Source -&gt;
 					</a>
+					<AddToStackButton
+						targetType="project"
+						targetId={project.id}
+						initialStatus={myStackStatus}
+						{isSignedIn}
+						iconOnly
+					/>
 				</div>
 			</div>
 
-			<!-- X-style Action Bar (Click to view comments + Add to My Stack) -->
-			<div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+			<!-- Row 2: Crisp Tool Summary -->
+			<p class="mt-1 line-clamp-2 text-xs leading-snug text-[var(--text-secondary)]">
+				{project.tagline}
+			</p>
+
+			<!-- Row 3: Compact Metadata Line -->
+			<div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
+				{#if project.license}
+					<span class="font-mono">{project.license}</span>
+					<span>&middot;</span>
+				{/if}
+				{#each project.tags.slice(0, 3) as tag}
+					<span>#{tag}</span>
+				{/each}
+				<span>&middot;</span>
+				{#if project.feedSource === 'people' && project.submitterUsername}
+					<a href="/u/{project.submitterUsername}" class="hover:text-[var(--text-secondary)]">
+						@{project.submitterUsername}
+					</a>
+				{:else}
+					<span class="font-mono">
+						{project.sourceOrigin !== 'community' ? project.sourceOrigin : 'ai'}
+					</span>
+				{/if}
+				<span>&middot; {timeAgo(project.createdAt)}</span>
+			</div>
+
+			<!-- Expandable Inline Comments Thread -->
+			{#if commentsOpen}
+				<div class="mt-2 space-y-1.5 border-t border-[var(--border-subtle)] pt-2">
+					{#if loadingComments}
+						<p class="text-[11px] text-[var(--text-muted)]">Loading comments...</p>
+					{:else if loadedComments && loadedComments.length > 0}
+						{#each loadedComments as c}
+							<div class="flex items-start gap-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] px-2.5 py-1.5 text-xs">
+								<AvatarBadge name={c.author.name} size="xs" />
+								<div class="min-w-0 flex-1">
+									<span class="font-medium text-[var(--text-primary)]">
+										{c.author.username ? `@${c.author.username}` : c.author.name}
+									</span>
+									<span class="ml-1 text-[10px] text-[var(--text-muted)]">
+										{timeAgo(c.createdAt)}
+									</span>
+									<p class="mt-0.5 whitespace-pre-wrap text-[11px] text-[var(--text-secondary)]">
+										{c.body}
+									</p>
+								</div>
+							</div>
+						{/each}
+					{:else}
+						<p class="text-[11px] text-[var(--text-muted)]">No comments yet.</p>
+					{/if}
+				</div>
+			{/if}
+
+			<!-- Row 4: Single-Line View Comments + Post a Reply -->
+			<form
+				onsubmit={submitReply}
+				class="mt-2 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-2"
+			>
 				<button
 					type="button"
 					onclick={toggleComments}
 					aria-expanded={commentsOpen}
-					class="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 -ml-2 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+					class="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
 				>
 					<svg
 						viewBox="0 0 24 24"
@@ -275,81 +272,43 @@
 						<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
 					</svg>
 					<span class="font-mono">{displayCommentCount}</span>
-					<span class="text-[11px] text-[var(--text-muted)]">
-						{commentsOpen ? 'Hide comments' : 'View comments'}
+					<span class="hidden sm:inline text-[var(--text-muted)]">
+						{commentsOpen ? 'Hide' : 'Comments'}
 					</span>
 				</button>
 
-				<AddToStackButton
-					targetType="project"
-					targetId={project.id}
-					initialStatus={myStackStatus}
-					{isSignedIn}
-					compact
-				/>
-			</div>
-
-			<!-- Expandable Inline Comments Thread -->
-			{#if commentsOpen}
-				<div class="mt-2.5 space-y-2 border-t border-[var(--border-subtle)] pt-2.5">
-					{#if loadingComments}
-						<p class="text-xs text-[var(--text-muted)]">Loading comments...</p>
-					{:else if loadedComments && loadedComments.length > 0}
-						{#each loadedComments as c}
-							<div class="flex items-start gap-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] p-2.5 text-xs">
-								<AvatarBadge name={c.author.name} size="xs" />
-								<div class="min-w-0 flex-1">
-									<div class="flex items-center gap-1.5">
-										<span class="font-medium text-[var(--text-primary)]">
-											{c.author.username ? `@${c.author.username}` : c.author.name}
-										</span>
-										<span class="text-[10px] text-[var(--text-muted)]">
-											{timeAgo(c.createdAt)}
-										</span>
-									</div>
-									<p class="mt-0.5 whitespace-pre-wrap text-[var(--text-secondary)]">
-										{c.body}
-									</p>
-								</div>
-							</div>
-						{/each}
-					{:else}
-						<p class="text-xs text-[var(--text-muted)]">No comments yet. Drop the first take below.</p>
-					{/if}
-				</div>
-			{/if}
-
-			<!-- Bottom Inline Reply / Comment Box -->
-			<form onsubmit={submitReply} class="mt-2.5 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
 				<label for="reply-{project.id}" class="sr-only">Leave a comment on {project.name}</label>
 				<input
 					id="reply-{project.id}"
 					type="text"
 					bind:value={replyText}
-					placeholder={isSignedIn ? 'Post a reply...' : 'Sign in to post a reply...'}
-					class="min-w-0 flex-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3.5 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+					placeholder={isSignedIn ? 'Post a reply...' : 'Sign in to reply...'}
+					class="min-w-0 flex-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-1 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
 				/>
-				<button
-					type="submit"
-					disabled={submitting || !replyText.trim()}
-					class="shrink-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
-				>
-					{submitting ? '...' : 'Reply'}
-				</button>
+
+				{#if replyText.trim()}
+					<button
+						type="submit"
+						disabled={submitting}
+						class="shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-40 cursor-pointer"
+					>
+						{submitting ? '...' : 'Reply'}
+					</button>
+				{/if}
 			</form>
 
 			{#if authPrompt}
-				<p class="mt-1.5 text-[11px] text-[var(--text-secondary)]" role="status">
+				<p class="mt-1 text-[11px] text-[var(--text-secondary)]" role="status">
 					<a href="/auth" class="text-[var(--accent)] underline">Sign in</a> to post a reply.
 				</p>
 			{/if}
 			{#if replyError}
-				<p class="mt-1.5 text-[11px] text-rose-400" role="alert">{replyError}</p>
+				<p class="mt-1 text-[11px] text-rose-400" role="alert">{replyError}</p>
 			{/if}
 		</div>
 
 		<!-- Centered Vertical Icon-Only 3-Signal Right Rail -->
-		<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-3">
+		<div class="flex shrink-0 items-center border-l border-[var(--border-subtle)] pl-2.5">
 			<SignalBar
 				targetType="project"
 				targetId={project.id}
@@ -360,6 +319,7 @@
 				}}
 				initialActive={activeSignals}
 				{isSignedIn}
+				compact
 			/>
 		</div>
 	</div>

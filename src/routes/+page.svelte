@@ -81,7 +81,7 @@
 
 <!-- Main Social Feed + Community Pulse Sidebar -->
 <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-	<div class="space-y-4 lg:col-span-2">
+	<div class="space-y-2.5 lg:col-span-2">
 		<!-- Clean Posts Header Bar: Sort Underline Tabs (left) + Search & Feed Dropdown (right) -->
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2.5">
 			<nav aria-label="Sort posts" class="flex items-center gap-4 text-xs">
