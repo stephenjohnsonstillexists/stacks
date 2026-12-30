@@ -11,7 +11,7 @@
     <item
         android:id="@+id/nav_people"
         android:icon="@drawable/ic_nav_people"
-        android:title="People" />
+        android:title="Builders" />
     <item
         android:id="@+id/nav_mystack"
         android:icon="@drawable/ic_nav_stack"

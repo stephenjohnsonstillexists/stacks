@@ -50,7 +50,7 @@
 		{ label: 'Create a Community Stack', hint: 'New Stack', href: '/stacks/new' },
 		{ label: 'Drop a Find (Submit Tool)', hint: 'People Feed', href: '/submit' },
 		{ label: 'My Stack', hint: 'Your setup', href: '/my-stack' },
-		{ label: 'Public Builders Directory', hint: 'People', href: '/people' },
+		{ label: 'Public Builders Directory', hint: 'Builders', href: '/people' },
 		{ label: 'Public Moderation Log', hint: 'Transparency', href: '/mod-log' }
 	];
 

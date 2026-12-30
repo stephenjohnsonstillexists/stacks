@@ -43,7 +43,7 @@
 <div class="mb-6 flex items-center gap-2 text-xs text-[var(--text-muted)]">
 	<a href="/" class="hover:text-[var(--text-primary)]">Discover</a>
 	<span>/</span>
-	<a href="/people" class="hover:text-[var(--text-primary)]">People</a>
+	<a href="/people" class="hover:text-[var(--text-primary)]">Builders</a>
 	<span>/</span>
 	<span class="text-[var(--text-secondary)]">@{data.profile.user.username}</span>
 </div>
