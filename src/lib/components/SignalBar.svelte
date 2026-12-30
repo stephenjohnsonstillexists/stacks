@@ -40,7 +40,7 @@
 	}[] = [
 		{
 			type: 'recommend',
-			tooltip: 'I Recommend This',
+			tooltip: 'Recommend',
 			countKey: 'recommendCount',
 			iconColorVar: 'var(--signal-recommend)',
 			activeClass:
@@ -49,7 +49,7 @@
 		},
 		{
 			type: 'visibility',
-			tooltip: 'Increase Visibility',
+			tooltip: 'Highlight',
 			countKey: 'visibilityCount',
 			iconColorVar: 'var(--signal-visibility)',
 			activeClass:
@@ -58,7 +58,7 @@
 		},
 		{
 			type: 'love',
-			tooltip: 'I Love This',
+			tooltip: 'Love',
 			countKey: 'loveCount',
 			iconColorVar: 'var(--signal-love)',
 			activeClass: 'border-[var(--signal-love)] bg-rose-500/15 text-[var(--text-primary)]',
