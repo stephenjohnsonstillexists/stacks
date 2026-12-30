@@ -10,6 +10,7 @@ import {
 	userStackEntries,
 	comments
 } from './schema';
+import { seedSystemInventory } from './seed-system-inventory';
 
 const now = new Date();
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 60 * 60 * 1000);
@@ -150,8 +151,14 @@ async function seed() {
 		{
 			id: 'sub_containers',
 			slug: 'containers',
-			name: 'Containers & VMs',
-			description: 'Docker, Podman, Proxmox, microVMs, Kubernetes alternatives, and orchestration.'
+			name: 'Containers',
+			description: 'Docker, Podman, OCI runtimes, container UIs, log viewers, and Compose orchestration.'
+		},
+		{
+			id: 'sub_vms',
+			slug: 'virtual-machines',
+			name: 'Virtual Machines',
+			description: 'QEMU/KVM, virt-manager, Proxmox, microVMs, hypervisors, and VM management.'
 		},
 		{
 			id: 'sub_monitoring',
@@ -256,7 +263,13 @@ async function seed() {
 				createdById: 'user_founder',
 				createdAt: hoursAgo(72)
 			})
-			.onConflictDoNothing();
+			.onConflictDoUpdate({
+				target: substacks.id,
+				set: {
+					name: sub.name,
+					description: sub.description
+				}
+			});
 	}
 
 	const seedProjects = [
@@ -1266,7 +1279,8 @@ async function seed() {
 			.onConflictDoNothing();
 	}
 
-	console.log('Seed complete.');
+	const inventoryCount = await seedSystemInventory(db);
+	console.log(`Seed complete (+${inventoryCount} system inventory tools).`);
 }
 
 seed()
