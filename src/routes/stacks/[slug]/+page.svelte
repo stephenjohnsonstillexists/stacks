@@ -48,7 +48,7 @@
 	</a>
 </div>
 
-<article class="min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
+<article class="stacks-gloss-card min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
 	<!-- Header -->
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<div class="min-w-0 flex-1">
@@ -79,7 +79,7 @@
 						trackDownload('stack', data.stack.id);
 						downloadTextFile(`${data.stack.slug}-compose.yaml`, data.stack.installCompose ?? '');
 					}}
-					class="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90 cursor-pointer"
+					class="stacks-shimmer-btn stacks-spring inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90 cursor-pointer"
 				>
 					<svg
 						viewBox="0 0 24 24"

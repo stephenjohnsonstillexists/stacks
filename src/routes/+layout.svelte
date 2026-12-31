@@ -26,6 +26,22 @@
 
 	onMount(() => {
 		themeState.init();
+
+		// Smoothly track cursor for the full-page laminated specular sheen
+		let rafId = 0;
+		const onPointerMove = (e: PointerEvent) => {
+			if (rafId) return;
+			rafId = requestAnimationFrame(() => {
+				document.documentElement.style.setProperty('--px', `${e.clientX}px`);
+				document.documentElement.style.setProperty('--py', `${e.clientY}px`);
+				rafId = 0;
+			});
+		};
+		window.addEventListener('pointermove', onPointerMove, { passive: true });
+		return () => {
+			window.removeEventListener('pointermove', onPointerMove);
+			if (rafId) cancelAnimationFrame(rafId);
+		};
 	});
 
 	function handleWindowKeydown(event: KeyboardEvent) {
@@ -55,20 +71,22 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<div class="min-h-screen flex flex-col">
-	<header
-		class="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-base)]/95 backdrop-blur"
-	>
+<div class="relative min-h-screen flex flex-col">
+	<!-- Full-Page Laminated Gloss Layer -->
+	<div class="stacks-laminate-overlay" aria-hidden="true"></div>
+
+	<header class="stacks-gloss-header sticky top-0 z-20 border-b border-[var(--border-subtle)]">
+		<div class="stacks-header-beam" aria-hidden="true"></div>
 		<div class="flex h-13 w-full items-center justify-between px-4 sm:px-6">
 			<div class="flex items-center gap-6">
 				<a
 					href="/"
-					class="flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]"
+					class="stacks-spring flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]"
 				>
-					<span class="text-[var(--accent)]">
+					<span class="text-[var(--accent)] drop-shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_55%,transparent)]">
 						<StacksLogo size={24} />
 					</span>
-					<span>Stacks</span>
+					<span class="stacks-shiny-text font-bold">Stacks</span>
 					<span
 						class="hidden sm:inline rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]"
 					>
@@ -129,7 +147,7 @@
 
 				<a
 					href="/submit"
-					class="hidden sm:inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+					class="stacks-shimmer-btn hidden sm:inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition-colors"
 				>
 					+ Drop Find
 				</a>
@@ -161,7 +179,7 @@
 				{:else}
 					<a
 						href="/auth"
-						class="rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+						class="stacks-shimmer-btn rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
 					>
 						Sign In
 					</a>
@@ -206,7 +224,7 @@
 
 			<!-- Desktop Permanent Flush Right Rail across every page (>= lg) -->
 			<aside
-				class="hidden w-[280px] shrink-0 border-l border-[var(--border-strong)] bg-[var(--bg-rail)] lg:block"
+				class="stacks-gloss-rail hidden w-[280px] shrink-0 border-l border-[var(--border-strong)] bg-[var(--bg-rail)] lg:block"
 			>
 				<div class="space-y-4 p-4 lg:sticky lg:top-13">
 					<TrendingStacks

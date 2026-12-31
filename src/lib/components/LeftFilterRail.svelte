@@ -92,7 +92,7 @@
 </script>
 
 <!-- Mobile: Slim top OS bar + centered/inline expand button (< lg) -->
-<div class="border-b border-[var(--border-strong)] bg-[var(--bg-rail)] px-3 py-2 lg:hidden">
+<div class="stacks-gloss-rail border-b border-[var(--border-strong)] bg-[var(--bg-rail)] px-3 py-2 lg:hidden">
 	<div class="flex items-center justify-between gap-2">
 		<div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
 			{#each OS_PLATFORMS as os}
@@ -102,7 +102,7 @@
 					title={os.label}
 					aria-label="Filter by {os.label}"
 					aria-pressed={activePlatform === os.id}
-					class="inline-flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 transition-all cursor-pointer {activePlatform === os.id
+					class="stacks-spring inline-flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] p-1 transition-all cursor-pointer {activePlatform === os.id
 						? 'bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
 						: 'hover:bg-[var(--bg-surface)]'}"
 				>
@@ -193,7 +193,7 @@
 <!-- Desktop: Slim Left Panel (Default) with Vertically Centered Expand/Collapse Button (>= lg) -->
 <aside
 	aria-label="Platforms, Hardware, and Categories"
-	class="relative hidden shrink-0 border-r border-[var(--border-strong)] bg-[var(--bg-rail)] transition-[width] duration-200 lg:block {expanded
+	class="stacks-gloss-rail relative hidden shrink-0 border-r border-[var(--border-strong)] bg-[var(--bg-rail)] transition-[width] duration-200 lg:block {expanded
 		? 'w-60'
 		: 'w-14'}"
 >

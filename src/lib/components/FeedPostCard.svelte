@@ -77,6 +77,14 @@
 		goto(`/projects/${project.slug}`);
 	}
 
+	function handlePointerMove(event: PointerEvent) {
+		const el = event.currentTarget as HTMLElement | null;
+		if (!el) return;
+		const rect = el.getBoundingClientRect();
+		el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+		el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+	}
+
 	async function toggleComments() {
 		commentsOpen = !commentsOpen;
 		if (commentsOpen && loadedComments === null) {
@@ -153,7 +161,8 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <article
 	onclick={handleCardClick}
-	class="group cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 transition-colors hover:border-[var(--border-strong)]"
+	onpointermove={handlePointerMove}
+	class="stacks-gloss-card group cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 hover:border-[var(--border-strong)]"
 >
 	<div class="flex items-stretch gap-3">
 		<!-- X-Style Left Profile Picture Gutter + Tool-First Body -->

@@ -124,7 +124,7 @@
 					aria-pressed={activeSet.has(item.type)}
 					disabled={pending === item.type}
 					onclick={() => handleToggle(item.type)}
-					class="flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border transition-colors cursor-pointer disabled:opacity-60 {compact
+					class="stacks-spring flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border transition-colors cursor-pointer disabled:opacity-60 {compact
 						? 'min-w-[46px] px-1.5 py-1 text-[11px]'
 						: 'min-w-[54px] px-2 py-1.5 text-xs'} {activeSet.has(item.type)
 						? item.activeClass

@@ -58,7 +58,7 @@
 </div>
 
 <!-- Compact Unified X-Style Thread (Ranked Stacks rail sits permanently on the right via layout) -->
-<article class="min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
+<article class="stacks-gloss-card min-w-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
 	<!-- X-Style Two-Column Top: Circular Avatar Gutter + Author Header & Tool Body -->
 	<div class="flex items-start gap-3">
 		<div class="shrink-0 pt-0.5">
@@ -112,7 +112,7 @@
 							rel="noopener noreferrer"
 							onclick={() => trackDownload('project', data.project.id)}
 							title={directDownload.label}
-							class="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
+							class="stacks-shimmer-btn stacks-spring inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
 						>
 							<svg
 								viewBox="0 0 24 24"

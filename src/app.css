@@ -2,17 +2,17 @@
 
 :root,
 [data-theme='gruvbox-dark'] {
-	--bg-base: #1d2021;
-	--bg-surface: #282828;
-	--bg-elevated: #32302f;
-	--bg-rail: #242220;
-	--border-subtle: #3c3836;
-	--border-strong: #504945;
-	--text-primary: #ebdbb2;
-	--text-secondary: #d5c4a1;
-	--text-muted: #928374;
+	--bg-base: #1f2224;
+	--bg-surface: #2c2b2a;
+	--bg-elevated: #383533;
+	--bg-rail: #262423;
+	--border-subtle: #48423f;
+	--border-strong: #625953;
+	--text-primary: #fbf1c7;
+	--text-secondary: #e2d3b2;
+	--text-muted: #a89984;
 	--accent: #fe8019;
-	--accent-soft: rgba(254, 128, 25, 0.16);
+	--accent-soft: rgba(254, 128, 25, 0.2);
 	--signal-recommend: #b8bb26;
 	--signal-visibility: #fabd2f;
 	--signal-love: #fb4934;
@@ -22,20 +22,22 @@
 	--stack-gap: 1rem;
 	--font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--px: 50%;
+	--py: 18%;
 }
 
 [data-theme='dark'] {
-	--bg-base: #0b0c0e;
-	--bg-surface: #121418;
-	--bg-elevated: #1a1d24;
-	--bg-rail: #10121a;
-	--border-subtle: #252a34;
-	--border-strong: #363d4d;
-	--text-primary: #f1f3f7;
-	--text-secondary: #a1a8b8;
-	--text-muted: #6e7687;
+	--bg-base: #0d0f12;
+	--bg-surface: #15181e;
+	--bg-elevated: #1e222b;
+	--bg-rail: #12151e;
+	--border-subtle: #2a303d;
+	--border-strong: #3d4558;
+	--text-primary: #f5f7fb;
+	--text-secondary: #aeb6c7;
+	--text-muted: #788194;
 	--accent: #6366f1;
-	--accent-soft: rgba(99, 102, 241, 0.16);
+	--accent-soft: rgba(99, 102, 241, 0.2);
 	--signal-recommend: #22c55e;
 	--signal-visibility: #f59e0b;
 	--signal-love: #f43f5e;
@@ -48,11 +50,11 @@ pre {
 }
 
 [data-theme='black'] {
-	--bg-base: #000000;
-	--bg-surface: #090a0c;
-	--bg-elevated: #121418;
-	--border-subtle: #1e222b;
-	--border-strong: #313746;
+	--bg-base: #030305;
+	--bg-surface: #0c0d10;
+	--bg-elevated: #16181e;
+	--border-subtle: #242934;
+	--border-strong: #394052;
 }
 
 [data-theme='light'] {
@@ -65,7 +67,7 @@ pre {
 	--text-secondary: #475063;
 	--text-muted: #6e778a;
 	--accent: #4f46e5;
-	--accent-soft: rgba(79, 70, 229, 0.12);
+	--accent-soft: rgba(79, 70, 229, 0.14);
 }
 
 [data-density='compact'] article {
@@ -82,4 +84,250 @@ body {
 	color: var(--text-primary);
 	font-family: var(--font-body);
 	-webkit-font-smoothing: antialiased;
+	background-image:
+		radial-gradient(1200px 540px at 50% -10%, rgba(255, 255, 255, 0.085), transparent 70%),
+		radial-gradient(900px 480px at 85% 12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%);
+	background-attachment: fixed;
+}
+
+/* ==========================================================================
+   Full-Page Laminated Gloss Layer + MagicUI / AnimateUI / AffectUI Effects
+   ========================================================================== */
+
+.stacks-laminate-overlay {
+	pointer-events: none;
+	position: fixed;
+	inset: 0;
+	z-index: 35;
+	/* Diagonal laminated acrylic reflection + live cursor specular sheen */
+	background-image:
+		radial-gradient(
+			520px circle at var(--px, 50%) var(--py, 18%),
+			rgba(255, 255, 255, 0.085),
+			transparent 62%
+		),
+		linear-gradient(
+			128deg,
+			rgba(255, 255, 255, 0.105) 0%,
+			rgba(255, 255, 255, 0.03) 22%,
+			transparent 34%,
+			rgba(255, 255, 255, 0.075) 46%,
+			rgba(255, 255, 255, 0.015) 55%,
+			transparent 70%,
+			rgba(255, 255, 255, 0.055) 86%,
+			transparent 100%
+		);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Sticky glossy header with animated MagicUI bottom light beam */
+.stacks-gloss-header {
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 55%, transparent 100%),
+		color-mix(in srgb, var(--bg-base) 86%, transparent);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		0 6px 24px -10px rgba(0, 0, 0, 0.55);
+	backdrop-filter: blur(14px) saturate(145%);
+	-webkit-backdrop-filter: blur(14px) saturate(145%);
+}
+
+/* Glossy laminated cards with AffectUI / MagicUI pointer spotlight */
+.stacks-gloss-card {
+	position: relative;
+	overflow: hidden;
+	background-image: linear-gradient(
+		165deg,
+		rgba(255, 255, 255, 0.095) 0%,
+		rgba(255, 255, 255, 0.03) 34%,
+		transparent 65%
+	);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+		0 8px 24px -14px rgba(0, 0, 0, 0.65);
+	transition:
+		transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 200ms ease,
+		box-shadow 220ms ease;
+}
+
+.stacks-gloss-card::before {
+	content: '';
+	pointer-events: none;
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	opacity: 0;
+	background: radial-gradient(
+		320px circle at var(--mx, 50%) var(--my, 50%),
+		color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.14)),
+		transparent 70%
+	);
+	transition: opacity 240ms ease;
+}
+
+.stacks-gloss-card:hover {
+	transform: translateY(-1px);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.32),
+		0 14px 30px -16px rgba(0, 0, 0, 0.78),
+		0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.stacks-gloss-card:hover::before {
+	opacity: 1;
+}
+
+/* Glossy laminated side rails */
+.stacks-gloss-rail {
+	background-image: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.075) 0%,
+		rgba(255, 255, 255, 0.02) 30%,
+		transparent 75%
+	);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* MagicUI Shimmer Button */
+.stacks-shimmer-btn {
+	position: relative;
+	overflow: hidden;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.38),
+		0 4px 16px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+	transition:
+		transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+		filter 180ms ease;
+}
+
+.stacks-shimmer-btn::after {
+	content: '';
+	pointer-events: none;
+	position: absolute;
+	top: -20%;
+	left: -65%;
+	width: 45%;
+	height: 140%;
+	background: linear-gradient(
+		105deg,
+		transparent 0%,
+		rgba(255, 255, 255, 0.42) 50%,
+		transparent 100%
+	);
+	transform: skewX(-18deg);
+	animation: stacks-shimmer-sweep 4.2s ease-in-out infinite;
+}
+
+.stacks-shimmer-btn:hover {
+	transform: translateY(-1px);
+	filter: brightness(1.08);
+}
+
+.stacks-shimmer-btn:active {
+	transform: scale(0.97);
+}
+
+/* MagicUI Animated Shiny Brand Text */
+.stacks-shiny-text {
+	background: linear-gradient(
+		110deg,
+		var(--text-primary) 30%,
+		#ffffff 48%,
+		color-mix(in srgb, var(--accent) 85%, #ffffff) 54%,
+		var(--text-primary) 72%
+	);
+	background-size: 240% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: stacks-shine-text 5.5s linear infinite;
+}
+
+/* MagicUI Border Beam line */
+.stacks-header-beam {
+	position: absolute;
+	bottom: -1px;
+	left: 0;
+	right: 0;
+	height: 1.5px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.stacks-header-beam::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	width: 32%;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		color-mix(in srgb, var(--accent) 85%, #ffffff),
+		#ffffff,
+		color-mix(in srgb, var(--accent) 85%, #ffffff),
+		transparent
+	);
+	animation: stacks-beam-slide 6s ease-in-out infinite;
+}
+
+/* AnimateUI Spring micro-interaction */
+.stacks-spring {
+	transition:
+		transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 180ms ease,
+		border-color 180ms ease,
+		box-shadow 200ms ease;
+}
+
+.stacks-spring:hover {
+	transform: translateY(-1px) scale(1.02);
+}
+
+.stacks-spring:active {
+	transform: scale(0.96);
+}
+
+@keyframes stacks-shimmer-sweep {
+	0%,
+	68% {
+		left: -65%;
+	}
+	100% {
+		left: 145%;
+	}
+}
+
+@keyframes stacks-shine-text {
+	0% {
+		background-position: 200% 0;
+	}
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+@keyframes stacks-beam-slide {
+	0% {
+		transform: translateX(-110%);
+	}
+	50% {
+		transform: translateX(320%);
+	}
+	100% {
+		transform: translateX(-110%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stacks-shimmer-btn::after,
+	.stacks-shiny-text,
+	.stacks-header-beam::after {
+		animation: none;
+	}
+	.stacks-gloss-card:hover,
+	.stacks-spring:hover {
+		transform: none;
+	}
 }
