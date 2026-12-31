@@ -50,7 +50,7 @@ describe('Stacks theme engine', () => {
 			accentOverride: '#ff2e97',
 			radius: 'sharp'
 		});
-		expect(vars['--bg-base']).toBe('#1d2021');
+		expect(vars['--bg-base']).toBe('#131211');
 		expect(vars['--accent']).toBe('#ff2e97');
 		expect(vars['--radius-sm']).toBe('0px');
 	});

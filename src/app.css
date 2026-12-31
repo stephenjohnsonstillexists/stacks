@@ -2,20 +2,20 @@
 
 :root,
 [data-theme='gruvbox-dark'] {
-	--bg-base: #1b1d1e;
-	--bg-surface: #262524;
-	--bg-elevated: #32302f;
-	--bg-rail: #21201f;
-	--border-subtle: #403b38;
-	--border-strong: #574f4a;
+	--bg-base: #131211;
+	--bg-surface: #1c1a18;
+	--bg-elevated: #262320;
+	--bg-rail: #171514;
+	--border-subtle: #352f2a;
+	--border-strong: #4d433b;
 	--text-primary: #fbf1c7;
-	--text-secondary: #d5c4a1;
-	--text-muted: #9c8e7a;
-	--accent: #fe8019;
-	--accent-soft: rgba(254, 128, 25, 0.16);
-	--signal-recommend: #b8bb26;
-	--signal-visibility: #fabd2f;
-	--signal-love: #fb4934;
+	--text-secondary: #dfcca3;
+	--text-muted: #a69378;
+	--accent: #ff7a14;
+	--accent-soft: rgba(255, 122, 20, 0.18);
+	--signal-recommend: #a9d022;
+	--signal-visibility: #ffb81c;
+	--signal-love: #ff3b30;
 	--radius-sm: 6px;
 	--radius-md: 10px;
 	--card-pad: 1.25rem;
@@ -97,25 +97,25 @@ body {
 	position: fixed;
 	inset: 0;
 	z-index: 35;
-	/* Crisp laminated film reflection + restrained cursor specular sheen */
+	/* Sleek dark laminated film reflection + ultra-subtle cursor specular sheen */
 	background-image:
 		radial-gradient(
-			380px circle at var(--px, 50%) var(--py, 18%),
-			rgba(255, 255, 255, 0.032),
-			transparent 60%
+			260px circle at var(--px, 50%) var(--py, 18%),
+			rgba(255, 255, 255, 0.014),
+			transparent 58%
 		),
 		linear-gradient(
 			128deg,
-			rgba(255, 255, 255, 0.038) 0%,
-			rgba(255, 255, 255, 0.008) 16%,
-			transparent 24%,
-			rgba(255, 255, 255, 0.028) 44%,
-			transparent 49%,
-			transparent 76%,
-			rgba(255, 255, 255, 0.018) 88%,
-			transparent 95%
+			rgba(255, 255, 255, 0.022) 0%,
+			rgba(255, 255, 255, 0.005) 14%,
+			transparent 22%,
+			rgba(255, 255, 255, 0.016) 44%,
+			transparent 48%,
+			transparent 78%,
+			rgba(255, 255, 255, 0.011) 88%,
+			transparent 94%
 		);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Sticky glossy header with subtle MagicUI bottom light beam */
@@ -157,9 +157,9 @@ body {
 	border-radius: inherit;
 	opacity: 0;
 	background: radial-gradient(
-		260px circle at var(--mx, 50%) var(--my, 50%),
-		color-mix(in srgb, var(--accent) 6%, rgba(255, 255, 255, 0.055)),
-		transparent 68%
+		200px circle at var(--mx, 50%) var(--my, 50%),
+		color-mix(in srgb, var(--accent) 3%, rgba(255, 255, 255, 0.024)),
+		transparent 65%
 	);
 	transition: opacity 220ms ease;
 }
