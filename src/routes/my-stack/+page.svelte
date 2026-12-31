@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
 	import TwoFactorSettings from '$lib/components/TwoFactorSettings.svelte';
 	import type { UsageStatus } from '$lib/server/my-stack';
 	import type { StackVisibility } from '$lib/server/profiles';
 	import type { PageData } from './$types';
+
+	const ORDER_STORAGE_KEY = 'stacks:my-stack-order:v1';
 
 	let { data }: { data: PageData } = $props();
 
@@ -25,6 +29,55 @@
 	let profileMessage = $state('');
 	let profileError = $state('');
 	let busyEntryId = $state<string | null>(null);
+
+	let projectOrder = $state<string[]>([]);
+	let dragProjectId = $state<string | null>(null);
+	let overProjectId = $state<string | null>(null);
+
+	onMount(() => {
+		if (!browser) return;
+		try {
+			const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (Array.isArray(parsed)) projectOrder = parsed;
+			}
+		} catch {
+			// ignore storage errors
+		}
+	});
+
+	let orderedProjects = $derived.by(() => {
+		const list = [...data.entries.projects];
+		if (projectOrder.length === 0) return list;
+		const rank = new Map(projectOrder.map((id, idx) => [id, idx]));
+		return list.sort((a, b) => {
+			const ra = rank.get(a.entryId) ?? Number.MAX_SAFE_INTEGER;
+			const rb = rank.get(b.entryId) ?? Number.MAX_SAFE_INTEGER;
+			return ra - rb;
+		});
+	});
+
+	function persistProjectOrder(ids: string[]) {
+		projectOrder = ids;
+		if (browser) {
+			try {
+				localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(ids));
+			} catch {
+				// ignore storage errors
+			}
+		}
+	}
+
+	function moveProject(fromId: string, toId: string) {
+		const ids = orderedProjects.map((p) => p.entryId);
+		const fromIdx = ids.indexOf(fromId);
+		const toIdx = ids.indexOf(toId);
+		if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+		const [moved] = ids.splice(fromIdx, 1);
+		ids.splice(toIdx, 0, moved);
+		persistProjectOrder(ids);
+	}
 
 	async function handleAvatarUpload(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
@@ -304,22 +357,64 @@
 			{/if}
 		</section>
 
-		<section class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-				Saved Projects ({data.entries.projects.length})
-			</h2>
-			{#if data.entries.projects.length === 0}
+		<section class="stacks-gloss-card rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+					Saved Projects ({orderedProjects.length})
+				</h2>
+				{#if orderedProjects.length > 1}
+					<span class="text-[10px] font-mono text-[var(--text-muted)]">Drag to reorder</span>
+				{/if}
+			</div>
+			{#if orderedProjects.length === 0}
 				<p class="mt-3 text-xs text-[var(--text-muted)]">
 					No individual tools saved yet. Click "+ Add to My Stack" on any Project page.
 				</p>
 			{:else}
-				<div class="mt-4 space-y-3">
-					{#each data.entries.projects as item}
-						<div class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4">
+				<div class="mt-4 space-y-3" role="list">
+					{#each orderedProjects as item}
+						<div
+							role="listitem"
+							draggable="true"
+							ondragstart={(e) => {
+								dragProjectId = item.entryId;
+								if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+							}}
+							ondragover={(e) => {
+								e.preventDefault();
+								overProjectId = item.entryId;
+							}}
+							ondrop={(e) => {
+								e.preventDefault();
+								if (dragProjectId && dragProjectId !== item.entryId) {
+									moveProject(dragProjectId, item.entryId);
+								}
+								dragProjectId = null;
+								overProjectId = null;
+							}}
+							ondragend={() => {
+								dragProjectId = null;
+								overProjectId = null;
+							}}
+							class="stacks-dnd-item rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 {dragProjectId === item.entryId
+								? 'stacks-dnd-dragging'
+								: ''} {overProjectId === item.entryId && dragProjectId !== item.entryId
+								? 'stacks-dnd-over'
+								: ''}"
+						>
 							<div class="flex flex-wrap items-center justify-between gap-2">
-								<a href="/projects/{item.slug}" class="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">
-									{item.name}
-								</a>
+								<div class="flex items-center gap-2">
+									<span
+										title="Drag to reorder"
+										aria-hidden="true"
+										class="cursor-grab select-none font-mono text-xs text-[var(--text-muted)] active:cursor-grabbing"
+									>
+										::
+									</span>
+									<a href="/projects/{item.slug}" class="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">
+										{item.name}
+									</a>
+								</div>
 								<div class="flex items-center gap-2">
 									<select
 										aria-label="Status for {item.name}"

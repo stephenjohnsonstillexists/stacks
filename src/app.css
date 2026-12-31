@@ -282,6 +282,48 @@ body {
 	transform: scale(0.96);
 }
 
+/* Liquid Glass (rdev/liquid-glass-react inspired dark 2027 refractive glass) */
+.stacks-liquid-glass {
+	position: relative;
+	background:
+		linear-gradient(
+			160deg,
+			rgba(255, 255, 255, 0.065) 0%,
+			rgba(255, 255, 255, 0.015) 40%,
+			rgba(0, 0, 0, 0.14) 100%
+		),
+		color-mix(in srgb, var(--bg-surface) 78%, transparent);
+	backdrop-filter: blur(22px) saturate(145%) url(#stacks-liquid-refract);
+	-webkit-backdrop-filter: blur(22px) saturate(145%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+		inset 1px 0 0 rgba(255, 255, 255, 0.06),
+		inset -1px 0 0 rgba(255, 255, 255, 0.04),
+		0 24px 60px -18px rgba(0, 0, 0, 0.8);
+}
+
+/* Drag-and-drop sortable row styling (dnd-kit inspired tactile feedback) */
+.stacks-dnd-item {
+	transition:
+		transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 150ms ease,
+		background-color 150ms ease,
+		opacity 150ms ease;
+}
+
+.stacks-dnd-dragging {
+	opacity: 0.45;
+	transform: scale(0.985);
+}
+
+.stacks-dnd-over {
+	border-color: var(--accent) !important;
+	box-shadow:
+		inset 0 2px 0 var(--accent),
+		0 6px 18px -12px rgba(0, 0, 0, 0.7);
+}
+
 @keyframes stacks-shimmer-sweep {
 	0%,
 	68% {

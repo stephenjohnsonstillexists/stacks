@@ -15,6 +15,44 @@
 
 	let submitting = $state(false);
 	let errorMessage = $state('');
+	let dragIndex = $state<number | null>(null);
+	let overIndex = $state<number | null>(null);
+
+	function moveRow(from: number, to: number) {
+		if (from === to || to < 0 || to >= items.length) return;
+		const next = [...items];
+		const [moved] = next.splice(from, 1);
+		next.splice(to, 0, moved);
+		items = next;
+	}
+
+	function onDragStart(idx: number, event: DragEvent) {
+		dragIndex = idx;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', String(idx));
+		}
+	}
+
+	function onDragOver(idx: number, event: DragEvent) {
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		overIndex = idx;
+	}
+
+	function onDrop(idx: number, event: DragEvent) {
+		event.preventDefault();
+		if (dragIndex !== null && dragIndex !== idx) {
+			moveRow(dragIndex, idx);
+		}
+		dragIndex = null;
+		overIndex = null;
+	}
+
+	function onDragEnd() {
+		dragIndex = null;
+		overIndex = null;
+	}
 
 	$effect(() => {
 		if (initialized) return;
@@ -175,7 +213,45 @@
 
 				<div class="mt-2 space-y-2">
 					{#each items as item, idx}
-						<div class="grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 sm:grid-cols-[1fr_1fr_auto]">
+						<div
+							role="listitem"
+							draggable="true"
+							ondragstart={(e) => onDragStart(idx, e)}
+							ondragover={(e) => onDragOver(idx, e)}
+							ondrop={(e) => onDrop(idx, e)}
+							ondragend={onDragEnd}
+							class="stacks-dnd-item grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-2.5 sm:grid-cols-[auto_1fr_1fr_auto] {dragIndex === idx
+								? 'stacks-dnd-dragging'
+								: ''} {overIndex === idx && dragIndex !== idx ? 'stacks-dnd-over' : ''}"
+						>
+							<div class="flex items-center gap-1">
+								<span
+									title="Drag to reorder"
+									aria-hidden="true"
+									class="cursor-grab select-none px-1 font-mono text-xs text-[var(--text-muted)] active:cursor-grabbing"
+								>
+									::
+								</span>
+								<button
+									type="button"
+									onclick={() => moveRow(idx, idx - 1)}
+									disabled={idx === 0}
+									aria-label="Move component {idx + 1} up"
+									class="rounded px-1 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-25 cursor-pointer"
+								>
+									&uarr;
+								</button>
+								<button
+									type="button"
+									onclick={() => moveRow(idx, idx + 1)}
+									disabled={idx === items.length - 1}
+									aria-label="Move component {idx + 1} down"
+									class="rounded px-1 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-25 cursor-pointer"
+								>
+									&darr;
+								</button>
+							</div>
+
 							<select
 								aria-label="Tool component {idx + 1}"
 								bind:value={item.projectId}

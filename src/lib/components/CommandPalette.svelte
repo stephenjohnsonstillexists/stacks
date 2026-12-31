@@ -205,7 +205,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-label="Quick Jump Command Palette"
-			class="relative z-10 w-full max-w-lg overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl"
+			class="stacks-liquid-glass relative z-10 w-full max-w-lg overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)]"
 		>
 			<div class="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
 				<svg

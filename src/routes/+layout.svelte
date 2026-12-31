@@ -5,12 +5,14 @@
 	import { page } from '$app/state';
 	import { authClient } from '$lib/auth-client';
 	import AvatarBadge from '$lib/components/AvatarBadge.svelte';
+	import ClickSpark from '$lib/components/ClickSpark.svelte';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import LeftFilterRail from '$lib/components/LeftFilterRail.svelte';
 	import StacksLogo from '$lib/components/StacksLogo.svelte';
 	import ThemeStudio from '$lib/components/ThemeStudio.svelte';
 	import ToastHost from '$lib/components/ToastHost.svelte';
 	import TrendingStacks from '$lib/components/TrendingStacks.svelte';
+	import { magnet } from '$lib/motion/magnet';
 	import { getPresetById } from '$lib/themes/presets';
 	import { themeState } from '$lib/themes/store.svelte';
 	import type { LayoutData } from './$types';
@@ -72,6 +74,31 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 <div class="relative min-h-screen flex flex-col">
+	<!-- Hidden SVG refraction filter for Liquid Glass surfaces -->
+	<svg width="0" height="0" class="pointer-events-none absolute" aria-hidden="true">
+		<defs>
+			<filter id="stacks-liquid-refract" x="-5%" y="-5%" width="110%" height="110%">
+				<feTurbulence
+					type="fractalNoise"
+					baseFrequency="0.012 0.018"
+					numOctaves="2"
+					seed="3"
+					result="noise"
+				/>
+				<feDisplacementMap
+					in="SourceGraphic"
+					in2="noise"
+					scale="2.5"
+					xChannelSelector="R"
+					yChannelSelector="G"
+				/>
+			</filter>
+		</defs>
+	</svg>
+
+	<!-- Global Click Spark canvas (React Bits inspired, restrained) -->
+	<ClickSpark />
+
 	<!-- Full-Page Laminated Gloss Layer -->
 	<div class="stacks-laminate-overlay" aria-hidden="true"></div>
 
@@ -81,9 +108,10 @@
 			<div class="flex items-center gap-6">
 				<a
 					href="/"
+					{@attach magnet({ strength: 2.5 })}
 					class="stacks-spring flex items-center gap-2 font-semibold tracking-tight text-base text-[var(--text-primary)]"
 				>
-					<span class="text-[var(--accent)] drop-shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_55%,transparent)]">
+					<span class="text-[var(--accent)]">
 						<StacksLogo size={24} />
 					</span>
 					<span class="stacks-shiny-text font-bold">Stacks</span>
@@ -104,6 +132,7 @@
 			<div class="flex items-center gap-1.5 sm:gap-2">
 				<button
 					type="button"
+					{@attach magnet({ strength: 2.5 })}
 					onclick={() => (paletteOpen = true)}
 					title="What do you want? (Ctrl+K)"
 					aria-label="What do you want? (Ctrl+K)"
@@ -147,6 +176,8 @@
 
 				<a
 					href="/submit"
+					{@attach magnet({ strength: 3 })}
+					data-spark
 					class="stacks-shimmer-btn hidden sm:inline-flex items-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition-colors"
 				>
 					+ Drop Find
@@ -275,7 +306,7 @@
 					role="dialog"
 					aria-modal="true"
 					aria-label="Ranked Stacks and Builders"
-					class="relative z-10 flex max-h-[82vh] w-full flex-col rounded-t-[var(--radius-md)] border-t border-[var(--border-strong)] bg-[var(--bg-rail)] shadow-2xl"
+					class="stacks-liquid-glass relative z-10 flex max-h-[82vh] w-full flex-col rounded-t-[var(--radius-md)] border-t border-[var(--border-strong)] shadow-2xl"
 				>
 					<div class="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5">
 						<div class="flex items-center gap-2">

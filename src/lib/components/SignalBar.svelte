@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CountUp from '$lib/components/CountUp.svelte';
 	import type { SignalCounts, SignalType } from '$lib/server/signals';
 
 	interface Props {
@@ -182,7 +183,9 @@
 							/>
 						</svg>
 					{/if}
-					<span class="font-mono text-[var(--text-primary)]">{counts[item.countKey]}</span>
+					<span class="font-mono text-[var(--text-primary)]">
+						<CountUp value={counts[item.countKey]} />
+					</span>
 				</button>
 
 				<!-- Hover / focus tooltip -->
