@@ -2,17 +2,17 @@
 
 :root,
 [data-theme='gruvbox-dark'] {
-	--bg-base: #1f2224;
-	--bg-surface: #2c2b2a;
-	--bg-elevated: #383533;
-	--bg-rail: #262423;
-	--border-subtle: #48423f;
-	--border-strong: #625953;
+	--bg-base: #1b1d1e;
+	--bg-surface: #262524;
+	--bg-elevated: #32302f;
+	--bg-rail: #21201f;
+	--border-subtle: #403b38;
+	--border-strong: #574f4a;
 	--text-primary: #fbf1c7;
-	--text-secondary: #e2d3b2;
-	--text-muted: #a89984;
+	--text-secondary: #d5c4a1;
+	--text-muted: #9c8e7a;
 	--accent: #fe8019;
-	--accent-soft: rgba(254, 128, 25, 0.2);
+	--accent-soft: rgba(254, 128, 25, 0.16);
 	--signal-recommend: #b8bb26;
 	--signal-visibility: #fabd2f;
 	--signal-love: #fb4934;
@@ -84,9 +84,7 @@ body {
 	color: var(--text-primary);
 	font-family: var(--font-body);
 	-webkit-font-smoothing: antialiased;
-	background-image:
-		radial-gradient(1200px 540px at 50% -10%, rgba(255, 255, 255, 0.085), transparent 70%),
-		radial-gradient(900px 480px at 85% 12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%);
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 28%);
 	background-attachment: fixed;
 }
 
@@ -99,57 +97,56 @@ body {
 	position: fixed;
 	inset: 0;
 	z-index: 35;
-	/* Diagonal laminated acrylic reflection + live cursor specular sheen */
+	/* Crisp laminated film reflection + restrained cursor specular sheen */
 	background-image:
 		radial-gradient(
-			520px circle at var(--px, 50%) var(--py, 18%),
-			rgba(255, 255, 255, 0.085),
-			transparent 62%
+			380px circle at var(--px, 50%) var(--py, 18%),
+			rgba(255, 255, 255, 0.032),
+			transparent 60%
 		),
 		linear-gradient(
 			128deg,
-			rgba(255, 255, 255, 0.105) 0%,
-			rgba(255, 255, 255, 0.03) 22%,
-			transparent 34%,
-			rgba(255, 255, 255, 0.075) 46%,
-			rgba(255, 255, 255, 0.015) 55%,
-			transparent 70%,
-			rgba(255, 255, 255, 0.055) 86%,
-			transparent 100%
+			rgba(255, 255, 255, 0.038) 0%,
+			rgba(255, 255, 255, 0.008) 16%,
+			transparent 24%,
+			rgba(255, 255, 255, 0.028) 44%,
+			transparent 49%,
+			transparent 76%,
+			rgba(255, 255, 255, 0.018) 88%,
+			transparent 95%
 		);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
-/* Sticky glossy header with animated MagicUI bottom light beam */
+/* Sticky glossy header with subtle MagicUI bottom light beam */
 .stacks-gloss-header {
 	background:
-		linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 55%, transparent 100%),
-		color-mix(in srgb, var(--bg-base) 86%, transparent);
+		linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.008) 50%, transparent 100%),
+		color-mix(in srgb, var(--bg-base) 90%, transparent);
 	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.2),
-		0 6px 24px -10px rgba(0, 0, 0, 0.55);
-	backdrop-filter: blur(14px) saturate(145%);
-	-webkit-backdrop-filter: blur(14px) saturate(145%);
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 4px 16px -10px rgba(0, 0, 0, 0.6);
+	backdrop-filter: blur(12px) saturate(125%);
+	-webkit-backdrop-filter: blur(12px) saturate(125%);
 }
 
-/* Glossy laminated cards with AffectUI / MagicUI pointer spotlight */
+/* Glossy laminated cards with subtle AffectUI / MagicUI pointer sheen */
 .stacks-gloss-card {
 	position: relative;
 	overflow: hidden;
 	background-image: linear-gradient(
-		165deg,
-		rgba(255, 255, 255, 0.095) 0%,
-		rgba(255, 255, 255, 0.03) 34%,
-		transparent 65%
+		168deg,
+		rgba(255, 255, 255, 0.038) 0%,
+		rgba(255, 255, 255, 0.01) 30%,
+		transparent 55%
 	);
 	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.2),
-		inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-		0 8px 24px -14px rgba(0, 0, 0, 0.65);
+		inset 0 1px 0 rgba(255, 255, 255, 0.11),
+		0 4px 16px -12px rgba(0, 0, 0, 0.65);
 	transition:
-		transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-		border-color 200ms ease,
-		box-shadow 220ms ease;
+		transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 180ms ease,
+		box-shadow 200ms ease;
 }
 
 .stacks-gloss-card::before {
@@ -160,19 +157,18 @@ body {
 	border-radius: inherit;
 	opacity: 0;
 	background: radial-gradient(
-		320px circle at var(--mx, 50%) var(--my, 50%),
-		color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.14)),
-		transparent 70%
+		260px circle at var(--mx, 50%) var(--my, 50%),
+		color-mix(in srgb, var(--accent) 6%, rgba(255, 255, 255, 0.055)),
+		transparent 68%
 	);
-	transition: opacity 240ms ease;
+	transition: opacity 220ms ease;
 }
 
 .stacks-gloss-card:hover {
 	transform: translateY(-1px);
 	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.32),
-		0 14px 30px -16px rgba(0, 0, 0, 0.78),
-		0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		0 10px 24px -16px rgba(0, 0, 0, 0.78);
 }
 
 .stacks-gloss-card:hover::before {
@@ -183,20 +179,18 @@ body {
 .stacks-gloss-rail {
 	background-image: linear-gradient(
 		180deg,
-		rgba(255, 255, 255, 0.075) 0%,
-		rgba(255, 255, 255, 0.02) 30%,
-		transparent 75%
+		rgba(255, 255, 255, 0.03) 0%,
+		rgba(255, 255, 255, 0.008) 26%,
+		transparent 65%
 	);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* MagicUI Shimmer Button */
 .stacks-shimmer-btn {
 	position: relative;
 	overflow: hidden;
-	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.38),
-		0 4px 16px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 	transition:
 		transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
 		filter 180ms ease;
@@ -208,21 +202,21 @@ body {
 	position: absolute;
 	top: -20%;
 	left: -65%;
-	width: 45%;
+	width: 40%;
 	height: 140%;
 	background: linear-gradient(
 		105deg,
 		transparent 0%,
-		rgba(255, 255, 255, 0.42) 50%,
+		rgba(255, 255, 255, 0.22) 50%,
 		transparent 100%
 	);
 	transform: skewX(-18deg);
-	animation: stacks-shimmer-sweep 4.2s ease-in-out infinite;
+	animation: stacks-shimmer-sweep 5s ease-in-out infinite;
 }
 
 .stacks-shimmer-btn:hover {
 	transform: translateY(-1px);
-	filter: brightness(1.08);
+	filter: brightness(1.04);
 }
 
 .stacks-shimmer-btn:active {
@@ -233,16 +227,15 @@ body {
 .stacks-shiny-text {
 	background: linear-gradient(
 		110deg,
-		var(--text-primary) 30%,
-		#ffffff 48%,
-		color-mix(in srgb, var(--accent) 85%, #ffffff) 54%,
-		var(--text-primary) 72%
+		var(--text-primary) 34%,
+		color-mix(in srgb, var(--accent) 55%, var(--text-primary)) 50%,
+		var(--text-primary) 66%
 	);
 	background-size: 240% 100%;
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
-	animation: stacks-shine-text 5.5s linear infinite;
+	animation: stacks-shine-text 6.5s linear infinite;
 }
 
 /* MagicUI Border Beam line */
@@ -251,7 +244,7 @@ body {
 	bottom: -1px;
 	left: 0;
 	right: 0;
-	height: 1.5px;
+	height: 1px;
 	overflow: hidden;
 	pointer-events: none;
 }
@@ -260,16 +253,16 @@ body {
 	content: '';
 	position: absolute;
 	inset: 0;
-	width: 32%;
+	width: 26%;
 	background: linear-gradient(
 		90deg,
 		transparent,
-		color-mix(in srgb, var(--accent) 85%, #ffffff),
-		#ffffff,
-		color-mix(in srgb, var(--accent) 85%, #ffffff),
+		color-mix(in srgb, var(--accent) 50%, transparent),
+		color-mix(in srgb, var(--accent) 75%, var(--text-primary)),
+		color-mix(in srgb, var(--accent) 50%, transparent),
 		transparent
 	);
-	animation: stacks-beam-slide 6s ease-in-out infinite;
+	animation: stacks-beam-slide 7.5s ease-in-out infinite;
 }
 
 /* AnimateUI Spring micro-interaction */
